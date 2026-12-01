@@ -3,6 +3,7 @@ import type {
   AgentOptions,
   InteractionUpdate,
   McpServerConfig,
+  ModelSelection as CursorSdkModelSelection,
   RunResult,
   SDKModel,
   SDKUserMessage,
@@ -353,6 +354,7 @@ export function makeCursorAgentOptions(input: {
     const { repos, teamId } = input.cloud;
     return {
       ...common,
+      model: withoutLocalMaxMode(common.model),
       // Team scoping is not persisted, so a resume sends it again.
       ...(teamId === undefined ? {} : { teamId }),
       cloud:
@@ -402,6 +404,12 @@ const classifyCursorModelRejection =
     error.cause.message.startsWith("Cannot use this model:")
       ? new CursorModelUnavailableError({ model: modelSelection.model, cause: error.cause })
       : error;
+
+// `maxMode` only exists for local runs; Cursor's cloud API rejects the key and picks the variant from `params`.
+function withoutLocalMaxMode(model: CursorSdkModelSelection): CursorSdkModelSelection {
+  const { maxMode: _localOnly, ...cloudModel } = model;
+  return cloudModel;
+}
 
 // Cursor refuses a cloud run it cannot set up, such as a repository its GitHub app cannot reach.
 const classifyCursorCloudRejection =
@@ -3181,6 +3189,11 @@ export const makeCursorAdapterV2 = Effect.fn("makeCursorAdapterV2")(function* (
               ...(cloud ? {} : yield* resolveWorkspaceMcpServers(turnInput.runtimePolicy)),
               ...mcpServers,
             };
+            const sendModel = cursorSdkModelSelection(
+              turnInput.modelSelection,
+              adapterOptions.getModels?.() ?? [],
+              adapterOptions.getSdkModels?.() ?? [],
+            );
             let starting = true;
             const sdkRun = yield* agent.session
               .send({
@@ -3188,11 +3201,7 @@ export const makeCursorAdapterV2 = Effect.fn("makeCursorAdapterV2")(function* (
                 summarize: compacted,
                 resume: resume === "native",
                 options: {
-                  model: cursorSdkModelSelection(
-                    turnInput.modelSelection,
-                    adapterOptions.getModels?.() ?? [],
-                    adapterOptions.getSdkModels?.() ?? [],
-                  ),
+                  model: cloud ? withoutLocalMaxMode(sendModel) : sendModel,
                   mode: turnInput.runtimePolicy.interactionMode === "plan" ? "plan" : "agent",
                   ...(Object.keys(turnMcpServers).length === 0
                     ? {}

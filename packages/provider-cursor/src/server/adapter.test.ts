@@ -3554,23 +3554,49 @@ describe("CursorAdapterV2", () => {
         authorizationHeader: "Bearer synthetic-cursor-token",
         browserToolsAvailable: false,
       });
-      const modelSelection = { instanceId, model: "composer-2.5" };
+      // A 1M context only exists as Max Mode, which the local SDK takes as `maxMode`.
+      const modelSelection = {
+        instanceId,
+        model: "claude-sonnet-5-5",
+        options: [{ id: "contextWindow", value: "1m" }],
+      };
+      const sdkModels = [
+        {
+          id: "claude-sonnet-5-5",
+          displayName: "Sonnet 5.5",
+          variants: [
+            { displayName: "1M", params: [{ id: "context", value: "1m" }], isMaxMode: true },
+          ],
+        },
+      ];
       const runtimePolicy = ProviderAdapter.ProviderAdapterV2RuntimePolicy.make({
         runtimeMode: "full-access",
         interactionMode: "default",
         cwd,
       });
+      assert.isTrue(
+        makeCursorAgentOptions({
+          modelSelection,
+          sdkModels,
+          runtimePolicy,
+          threadId: ThreadId.make("cursor-local-max-mode"),
+          mcpSession: undefined,
+          platform: "linux",
+        }).model?.maxMode,
+      );
       const cloudEnvironment = {
         id: "env-widgets",
         repos: ["https://github.com/acme/widgets", "https://github.com/acme/docs"],
       };
       const opened: Array<CursorAgentSdk.CursorAgentSdkOpenInput> = [];
       const sentWith: Array<Record<string, unknown> | undefined> = [];
+      const sentModels: Array<unknown> = [];
       let rejectSend = false;
       const adapter = yield* makeCursorAdapterV2({
         instanceId,
         environment: {},
         teamId: 3512493,
+        getSdkModels: () => sdkModels,
       }).pipe(
         Effect.provideService(CursorAgentSdk.CursorAgentSdkRunner, {
           assertComplete: Effect.void,
@@ -3583,6 +3609,7 @@ describe("CursorAdapterV2", () => {
                 close: Effect.void,
                 send: (sendInput) => {
                   sentWith.push(sendInput.options?.mcpServers);
+                  sentModels.push(sendInput.options?.model);
                   return rejectSend
                     ? Effect.fail(
                         new CursorAgentSdk.CursorAgentSdkRunnerError({
@@ -3627,6 +3654,11 @@ describe("CursorAdapterV2", () => {
         modelSelection,
         runtimePolicy,
         cloudEnvironment,
+      });
+      // Cursor's cloud API rejects `maxMode` and picks the variant from the params.
+      assert.deepEqual(opened[0]?.options.model, {
+        id: "claude-sonnet-5-5",
+        params: [{ id: "context", value: "1m" }],
       });
       assert.deepEqual(opened[0]?.options.cloud, {
         repos: [
@@ -3694,6 +3726,7 @@ describe("CursorAdapterV2", () => {
         Stream.runCollect,
       );
       assert.deepEqual(sentWith, [undefined]);
+      assert.deepEqual(sentModels, [opened[0]?.options.model]);
       assert.deepEqual(
         events.flatMap((event) =>
           event.type === "turn_item.updated" && event.turnItem.type === "system_notice"
