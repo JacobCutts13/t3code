@@ -5,7 +5,7 @@ import type {
 } from "@t3tools/contracts";
 import { isProviderNativeSubagentThread } from "@t3tools/contracts";
 import { mFallback, msg } from "gt-i18n";
-import type { MFunctionType } from "gt-i18n/types";
+import type { M } from "gt-i18n";
 
 import { scopedThreadKey } from "../environment/scoped.ts";
 import { parseThreadKey, threadKey } from "./entities.ts";
@@ -249,7 +249,7 @@ export function threadForkBlockedReason(
     readonly worktreePath: string | null;
   },
   supported: boolean,
-  resolve: MFunctionType = mFallback,
+  resolve: M = mFallback,
 ): string | null | undefined {
   // A fork's worktree starts from its parent's branch; a detached worktree has none.
   if (!supported || (thread.worktreePath !== null && thread.branch === null)) return undefined;

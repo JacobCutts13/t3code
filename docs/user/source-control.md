@@ -245,8 +245,9 @@ each can be loaded further on its own. Agents file new issues in the first team 
 connect another Linear workspace or user, add another account in the same place; each project
 reads its teams through the account you picked them under.
 
-Select an issue to open it beside the list: description, comments, state changes, linked pull
-requests, labels, assignees, and reactions. Linked pull requests open in the same panel. You can
+Select the issue title to open it beside the list and read its description, comments, state
+changes, linked pull requests, labels, assignees, and reactions. On web and desktop, the PR
+and issue numbers open their host pages in your system browser. Linked pull requests open in the same panel. You can
 comment, edit the title and description, change labels and assignees, react, and move it to
 another state when the tracker and your account allow it. Where a GitHub repository has issue
 statuses (Backlog, Todo, In progress, and so on), those are the states you move between, as a

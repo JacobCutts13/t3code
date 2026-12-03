@@ -102,24 +102,19 @@ export function repoDisabledReason(
   if (selected.length === 0) return null;
   if (selected.length >= NESTED_REPO_MAX_COUNT)
     return resolve(
-      msg("Up to {count} repositories can share a project.", { count: NESTED_REPO_MAX_COUNT }),
+      msg`Up to ${{ count: NESTED_REPO_MAX_COUNT }} repositories can share a project.`,
     );
   // Several repos share one project, so each name becomes a folder inside every thread's worktree.
   const unusable = [repo, ...selected].find((entry) => !isValidNestedRepoName(entry.name));
   if (unusable !== undefined)
     return resolve(
-      msg(
-        "{name} can't be combined with other repositories: its folder name has characters that aren't allowed.",
-        { name: unusable.name },
-      ),
+      msg`${{ name: unusable.name }} can't be combined with other repositories: its folder name has characters that aren't allowed.`,
     );
   const clash = selected.find((entry) => entry.name.toLowerCase() === repo.name.toLowerCase());
   return clash === undefined
     ? null
     : resolve(
-        msg("A repository named {name} is already selected; both would use the same folder.", {
-          name: clash.name,
-        }),
+        msg`A repository named ${{ name: clash.name }} is already selected; both would use the same folder.`,
       );
 }
 

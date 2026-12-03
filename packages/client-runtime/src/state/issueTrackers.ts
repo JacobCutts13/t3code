@@ -70,18 +70,18 @@ export function createIssueTrackerEnvironmentAtoms<R, E>(
 /** The binding choice that gives a project every one of the tracker's scopes. */
 function issueTrackerAllScopesLabel(
   tracker: IssueTrackerConnection,
-  resolve: MFunctionType = mFallback,
+  resolve: M = mFallback,
 ): string {
   return tracker.scopeNoun === "team"
     ? resolve(msg("All teams"))
-    : resolve(msg("All {scopes}", { scopes: `${tracker.scopeNoun}s` }));
+    : resolve(msg`All ${{ scopes: `${tracker.scopeNoun}s` }}`);
 }
 
 /** A bound scope's name; the all-scopes choice has its own wording. */
 export function issueTrackerScopeLabel(
   tracker: IssueTrackerConnection,
   key: string,
-  resolve: MFunctionType = mFallback,
+  resolve: M = mFallback,
 ): string {
   return key === ALL_ISSUE_SCOPES
     ? issueTrackerAllScopesLabel(tracker, resolve)

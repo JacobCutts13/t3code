@@ -3902,12 +3902,14 @@ it.live.each(concurrentTaskFolderUses)("cancels task folder setup with %s", (con
         .execute({ operation: "launch-test", cwd, args })
         .pipe(Effect.map((result) => result.stdout.trim()));
     // A project folder that is not a repository, holding two that are.
-    const shop = yield* fileSystem.realPath(
+    const checkoutRoot = yield* fileSystem.realPath(
       yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-launch-folders-" }),
     );
+    const shop = path.join(checkoutRoot, "shop");
     const repositories = [path.join(shop, "api"), path.join(shop, "web")];
-    for (const folder of repositories) {
-      yield* fileSystem.makeDirectory(folder);
+    const nestedSource = path.join(checkoutRoot, "docs");
+    for (const folder of [...repositories, nestedSource]) {
+      yield* fileSystem.makeDirectory(folder, { recursive: true });
       yield* run(folder, "init", "-b", "main");
       yield* run(folder, "config", "user.email", "launch@example.test");
       yield* run(folder, "config", "user.name", "Launch");
@@ -3924,6 +3926,13 @@ it.live.each(concurrentTaskFolderUses)("cancels task folder setup with %s", (con
     const parentId = ThreadId.make("thread:task-folder");
     const harness = makeHarness({
       taskFolders: layerTaskFolders,
+      serverSettings: {
+        projectSettingsOverrides: {
+          [projectId]: { nestedRepos: [{ name: "docs", path: nestedSource, base: "main" }] },
+        },
+      },
+      createWorktree: git.createWorktree,
+      git: { removeWorktree: git.removeWorktree, deleteLocalBranch: git.deleteLocalBranch },
       runSetup: ({ threadId }) =>
         threadId === parentId
           ? Deferred.succeed(entered, undefined).pipe(Effect.andThen(Effect.never))
@@ -3964,6 +3973,8 @@ it.live.each(concurrentTaskFolderUses)("cancels task folder setup with %s", (con
           "feature/launch",
         );
       }
+      const nestedCheckout = path.join(taskFolder!.projectPath, "docs");
+      assert.equal(yield* run(nestedCheckout, "symbolic-ref", "--short", "HEAD"), "feature/launch");
       const stages = (yield* tracker.get(launched.threadId))!.stages;
       assert.deepEqual(
         stages.map((stage) => [stage.id, stage.status]),
@@ -3971,6 +3982,7 @@ it.live.each(concurrentTaskFolderUses)("cancels task folder setup with %s", (con
           ["fetch", "skipped"],
           ["checkout", "done"],
           ["submodules", "skipped"],
+          ["nested-repos", "done"],
           ["setup-script", "running"],
           ["agent", "pending"],
         ],
@@ -3991,6 +4003,8 @@ it.live.each(concurrentTaskFolderUses)("cancels task folder setup with %s", (con
         yield* fileSystem.writeFileString(sentinel, "edit");
         assert.isTrue(yield* tracker.cancel(launched.threadId));
         assert.equal(yield* fileSystem.readFileString(sentinel), "edit");
+        assert.include(yield* run(nestedSource, "worktree", "list", "--porcelain"), nestedCheckout);
+        assert.isTrue(yield* fileSystem.exists(nestedCheckout));
         assert.equal((yield* taskFolders.find(taskFolder!.root))?.root, taskFolder!.root);
         assert.equal(
           (yield* threads.getThreadProjection(launched.threadId)).thread.worktreePath,
@@ -4012,7 +4026,7 @@ it.live.each(concurrentTaskFolderUses)("cancels task folder setup with %s", (con
       assert.isNull((yield* threads.getThreadProjection(launched.threadId)).thread.worktreePath);
       assert.isNull(yield* taskFolders.find(taskFolder!.root));
       assert.isFalse(yield* fileSystem.exists(taskFolder!.root));
-      for (const folder of repositories) {
+      for (const folder of [...repositories, nestedSource]) {
         assert.equal(yield* run(folder, "branch", "--list", "feature/launch"), "");
         assert.notInclude(yield* run(folder, "worktree", "list", "--porcelain"), taskFolder!.root);
       }

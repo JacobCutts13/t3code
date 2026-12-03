@@ -318,8 +318,6 @@ const make = Effect.gen(function* () {
   const cloneTracker = yield* ProjectCloneTracker.ProjectCloneTracker;
   const terminals = yield* TerminalManager.TerminalManager;
   const git = yield* GitWorkflow.GitWorkflowService;
-  const fs = yield* FileSystem.FileSystem;
-  const path = yield* Path.Path;
   const home = yield* HostProcess.HomeDirectory;
   const checkpointStore = yield* CheckpointStore.CheckpointStore;
   const setupScripts = yield* ProjectSetupScriptRunner.ProjectSetupScriptRunner;
@@ -1002,7 +1000,7 @@ const make = Effect.gen(function* () {
           yield* setupTracker.stageStatus(threadId, "nested-repos", "running");
           yield* NestedRepoWorktrees.addNestedRepoWorktrees({
             git,
-            fs,
+            fs: fileSystem,
             path,
             home,
             repos: nestedRepos,

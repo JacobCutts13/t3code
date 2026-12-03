@@ -1369,7 +1369,7 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
         : []),
       {
         id: "fork",
-        title: gt("Fork thread"),
+        title: gt`Fork thread`,
         image: "arrow.triangle.branch",
         attributes: { disabled: !canFork },
       },

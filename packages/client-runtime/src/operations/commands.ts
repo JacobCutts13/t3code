@@ -875,9 +875,7 @@ export const startThreadTurn = Effect.fn("EnvironmentCommands.startThreadTurn")(
       const supervisor = yield* EnvironmentSupervisor.EnvironmentSupervisor;
       return yield* new EnvironmentRpcUnavailableError({
         environmentId: supervisor.target.environmentId,
-        ...translatableMessage(
-          msg("Update {host} to fork threads.", { host: supervisor.target.label }),
-        ),
+        ...translatableMessage(msg`Update ${{ host: supervisor.target.label }} to fork threads.`),
       });
     }
     const launch = request(ORCHESTRATION_V2_WS_METHODS.launchThread, {

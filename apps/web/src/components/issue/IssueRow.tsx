@@ -81,11 +81,8 @@ function IssueRowImpl({
               inRow
               url={entry.url}
               label={entry.displayKey}
-              openLabel={gt("Open on {host}", { host: tracker.providerName })}
-              ariaLabel={gt("Open {key} on {host}", {
-                key: entry.displayKey,
-                host: tracker.providerName,
-              })}
+              openLabel={gt`Open on ${{ host: tracker.providerName }}`}
+              ariaLabel={gt`Open ${{ key: entry.displayKey }} on ${{ host: tracker.providerName }}`}
               className={PULL_REQUEST_ROW_NUMBER_CLASS}
             />
           }

@@ -153,10 +153,7 @@ function PullRequestRowImpl({
               url={entry.url}
               label={`#${entry.number}`}
               openLabel={openOnHostLabel(sourceControlClients.get(entry.provider), resolve)}
-              ariaLabel={gt("Open #{number} on {host}", {
-                number: entry.number,
-                host: providerName,
-              })}
+              ariaLabel={gt`Open #${{ number: entry.number }} on ${{ host: providerName }}`}
               className={PULL_REQUEST_ROW_NUMBER_CLASS}
             />
           }

@@ -643,14 +643,25 @@ export function filterSidebarV2VisibleThreads<
 
 /** The sidebar's rows, including the child threads that nest under their parents. */
 export function filterSidebarV2TreeRows<
-  T extends ThreadTreeThread & Pick<SidebarThreadSummary, "archivedAt"> & { projectId: string },
+  T extends ThreadTreeThread &
+    Pick<SidebarThreadSummary, "archivedAt"> & {
+      projectId: string;
+      handoff?: SidebarThreadSummary["handoff"];
+    },
 >(threads: readonly T[], scopedProjectKeys: ReadonlySet<string> | null): T[] {
-  return threads.filter(
+  const listed = threads.filter(
     (thread) =>
       thread.archivedAt === null &&
       isThreadTreeRow(thread) &&
       (scopedProjectKeys === null ||
         scopedProjectKeys.has(`${thread.environmentId}:${thread.projectId}`)),
+  );
+  const movedCopies = movedThreadCopyKeys(listed);
+  return listed.filter(
+    (thread) =>
+      !movedCopies.has(
+        threadEntityKey({ environmentId: thread.environmentId, threadId: thread.id }),
+      ),
   );
 }
 

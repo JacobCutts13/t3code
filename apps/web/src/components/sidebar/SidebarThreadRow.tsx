@@ -1182,7 +1182,10 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
             ? ("hidden" as const)
             : undefined,
       }
-    : { style: nestingStyle };
+    : nestingStyle;
+  const sortableRootProps = sortable
+    ? { ref: sortable.setNodeRef, style: sortableStyle, ...sortable.listeners }
+    : { style: sortableStyle };
   const destinationVerb = sortable?.isDragging
     ? props.dropVerb
     : props.sweepAction === "unsnooze"

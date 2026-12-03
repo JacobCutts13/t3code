@@ -1266,8 +1266,8 @@ function OpenCommandPaletteDialog(props: {
       kind: "action",
       value: `action:add-project:${environmentId}:repos`,
       searchTerms: ["repositories", "repos", "multiple", "clone", "existing", "workspace"],
-      title: gt("Choose repositories"),
-      description: gt("Pick one or several repositories on this machine"),
+      title: gt`Choose repositories`,
+      description: gt`Pick one or several repositories on this machine`,
       icon: <FolderGit2Icon className={ITEM_ICON_CLASS} />,
       run: async () => {
         setOpen(false);
@@ -1563,8 +1563,8 @@ function OpenCommandPaletteDialog(props: {
       value: "action:keep-awake",
       searchTerms: ["keep awake", "sleep", "caffeinate"],
       title: turnOn
-        ? gt("Keep this {product} awake", { product: "Mac" })
-        : gt("Let this {product} sleep", { product: "Mac" }),
+        ? gt`Keep this ${{ product: "Mac" }} awake`
+        : gt`Let this ${{ product: "Mac" }} sleep`,
       icon: <CoffeeIcon className={ITEM_ICON_CLASS} />,
       run: () => setKeepAwake(turnOn),
     });
@@ -1725,7 +1725,7 @@ function OpenCommandPaletteDialog(props: {
         kind: "action",
         value: "action:fork-thread",
         searchTerms: ["fork", "branch", "copy", "duplicate", "thread"],
-        title: gt("Fork thread"),
+        title: gt`Fork thread`,
         ...(forkBlockedReason === null ? {} : { description: forkBlockedReason, disabled: true }),
         icon: <GitForkIcon className={ITEM_ICON_CLASS} />,
         run: async () => {

@@ -71,6 +71,7 @@ no device was connected to that machine for a while. The thread warning icons
 stay. A machine running an older T3
 Code can't tell when a problem clears, so there only the timed choices are
 offered and a swipe hides the pill for an hour.
+
 ## Keep your Mac awake
 
 In the macOS desktop app, the coffee cup at the bottom of the sidebar (or

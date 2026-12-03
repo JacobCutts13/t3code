@@ -68,9 +68,7 @@ export function DraftThreadHeader(props: {
     <ThreadHeader
       draft
       title={
-        props.forkOf === null
-          ? gt`New thread`
-          : gt("Fork of {title}", { title: forkSource?.title ?? "" })
+        props.forkOf === null ? gt`New thread` : gt`Fork of ${{ title: forkSource?.title ?? "" }}`
       }
       subtitle=""
       hasThreadCwd={props.cwd !== null}

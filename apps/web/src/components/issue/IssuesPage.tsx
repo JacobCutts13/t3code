@@ -790,7 +790,7 @@ export function IssuesPage() {
                   }
                 />
                 <PullRequestCompactFilterMenu
-                  label={gt("Which repositories")}
+                  label={gt`Which repositories`}
                   triggerIcon={
                     search.everywhere ? (
                       <GlobeIcon aria-hidden className="size-4" />

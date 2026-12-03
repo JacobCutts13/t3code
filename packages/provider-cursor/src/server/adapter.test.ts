@@ -3667,7 +3667,6 @@ describe("CursorAdapterV2", () => {
           sdkModels,
           runtimePolicy,
           threadId: ThreadId.make("cursor-local-max-mode"),
-          mcpSession: undefined,
           platform: "linux",
         }).model?.maxMode,
       );

@@ -57,13 +57,13 @@ Enable **Settings → Labs → Boring sidebar (group by project)** on web/deskto
 | **Archive** | Out of the way       | Leaves sidebar and search; lives in **Settings → Archive**. Refuses new messages (including from agents and scheduled tasks) until unarchived. |
 
 > Tip: If a scheduled task targets a thread, settle it instead of archiving—archiving causes scheduled runs to fail.
-Set **Prompt to run on settle** in **Settings → Threads** to send the agent an
-instruction when finished threads settle, manually or automatically. Leave it empty
-(the default) to disable it. You can enter plain text, such as “Summarise the changes
-and update the project notes”, or a skill invocation such as `/wiki-reflection` if
-that skill is available to the agent. This uses an extra agent turn; the thread
-stays settled and cleanup waits for it to finish. Changing the prompt does not
-run it on threads that were already settled.
+> Set **Prompt to run on settle** in **Settings → Threads** to send the agent an
+> instruction when finished threads settle, manually or automatically. Leave it empty
+> (the default) to disable it. You can enter plain text, such as “Summarise the changes
+> and update the project notes”, or a skill invocation such as `/wiki-reflection` if
+> that skill is available to the agent. This uses an extra agent turn; the thread
+> stays settled and cleanup waits for it to finish. Changing the prompt does not
+> run it on threads that were already settled.
 
 You can settle or snooze a thread while its environment is offline. The thread shows
 **Pending** (**Waiting to sync** on mobile), and the change is sent when the environment

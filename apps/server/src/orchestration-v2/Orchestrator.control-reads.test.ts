@@ -3677,7 +3677,10 @@ it.effect.each([
       Effect.provide(
         Layer.mergeAll(
           layerDatabase,
-          ProjectionStore.layer.pipe(Layer.provide(layerDatabase)),
+          ProjectionStore.layer.pipe(
+            Layer.provide(NodeCrypto.layerDigest),
+            Layer.provide(layerDatabase),
+          ),
           ProviderReplayHarness.layerWithRegistry(
             { name: "settlement-prompt" },
             ProviderAdapterRegistry.layerFromAdapters([adapter]),

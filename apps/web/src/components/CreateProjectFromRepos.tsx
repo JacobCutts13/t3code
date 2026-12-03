@@ -158,13 +158,13 @@ function CreateProjectFromReposBody(props: { readonly environmentId: Environment
           autoFocus
           unstyled
           value={query}
-          aria-label={gt("Search repositories")}
-          placeholder={gt("Search repositories…")}
+          aria-label={gt`Search repositories`}
+          placeholder={gt`Search repositories…`}
           onChange={(event) => setQuery(event.target.value)}
         />
       </div>
       <ScrollArea className="min-h-40 flex-1">
-        <div className="p-1.5" role="group" aria-label={gt("Repositories")}>
+        <div className="p-1.5" role="group" aria-label={gt`Repositories`}>
           {selected.length > 0 ? (
             <>
               <div className="px-2.5 py-1.5 font-medium text-muted-foreground text-xs">
@@ -223,8 +223,8 @@ function CreateProjectFromReposBody(props: { readonly environmentId: Environment
         {selected.length > 1 ? (
           <Input
             value={projectName}
-            aria-label={gt("Project name")}
-            placeholder={gt("Project name")}
+            aria-label={gt`Project name`}
+            placeholder={gt`Project name`}
             className="min-w-0 flex-1"
             onChange={(event) => setNameDraft(event.target.value)}
           />

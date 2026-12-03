@@ -634,7 +634,7 @@ describe("sidebar thread click", () => {
 });
 
 describe("sidebar settle and advance", () => {
-  it("advances from the parent row when settling an open linked delegated task", async () => {
+  it("advances from the collapsed parent row when settling an open linked delegated task", async () => {
     using stack = new DisposableStack();
     const previousSettings = getClientSettings();
     stack.defer(() => __setClientSettingsForTests(previousSettings));
@@ -701,8 +701,10 @@ describe("sidebar settle and advance", () => {
     });
     const row = (ref: ScopedThreadRef) =>
       screen.container.querySelector(`[data-sidebar-row="${scopedThreadKey(ref)}"]`);
+    expect(row(childRef)).toHaveAttribute("aria-current", "page");
+    await userEvent.click(screen.getByRole("button", { name: "Hide 1 child thread" }));
     expect(row(parentRef)).toHaveAttribute("aria-current", "page");
-    expect(row(childRef)).toBeNull();
+    await vi.waitFor(() => expect(row(childRef)).toBeNull());
 
     await act(() => expect(settleAndAdvance(childRef)).toBe(true));
 
