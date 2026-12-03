@@ -39,9 +39,7 @@ export async function setKeepAwake(next: boolean): Promise<void> {
         type: "error",
         title: m(msg("Could not change keep awake")),
         description:
-          error instanceof Error
-            ? error.message
-            : m(msg("{command} failed.", { command: "pmset" })),
+          error instanceof Error ? error.message : m(msg`${{ command: "pmset" }} failed.`),
       }),
     );
   } finally {

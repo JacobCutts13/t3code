@@ -215,7 +215,7 @@ export function useDispatchIssue(environmentId: EnvironmentId) {
     if (!refs.value.isRepo) {
       return fail(
         m(msg("Cannot dispatch")),
-        m(msg("{project} is not a git repository.", { project: project.title })),
+        m(msg`${{ project: project.title }} is not a git repository.`),
       );
     }
     // Branching from a guessed base could start the work on the wrong history.
@@ -224,11 +224,7 @@ export function useDispatchIssue(environmentId: EnvironmentId) {
       fail(
         m(msg("Cannot dispatch")),
         m(
-          msg("{project} has no default, {main} or {master} branch.", {
-            project: project.title,
-            main: "main",
-            master: "master",
-          }),
+          msg`${{ project: project.title }} has no default, ${{ main: "main" }} or ${{ master: "master" }} branch.`,
         ),
       )
     );
@@ -308,12 +304,7 @@ export function useDispatchIssue(environmentId: EnvironmentId) {
     if (moved._tag === "Failure") {
       reportFailure(
         moved,
-        m(
-          msg("Could not move {issue} to {state}", {
-            issue: detail.displayKey,
-            state: target.name,
-          }),
-        ),
+        m(msg`Could not move ${{ issue: detail.displayKey }} to ${{ state: target.name }}`),
         "warning",
       );
       return false;
@@ -321,7 +312,7 @@ export function useDispatchIssue(environmentId: EnvironmentId) {
     toastManager.add(
       stackedThreadToast({
         type: "success",
-        title: m(msg("Moved {issue} to {state}", { issue: detail.displayKey, state: target.name })),
+        title: m(msg`Moved ${{ issue: detail.displayKey }} to ${{ state: target.name }}`),
       }),
     );
     return true;

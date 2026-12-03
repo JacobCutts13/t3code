@@ -41,19 +41,16 @@ function InterruptedThreads({ environmentId }: { readonly environmentId: Environ
         <T>
           <Plural
             n={interrupted.length}
-            singular={
+            one={
               <>
                 This running thread will be interrupted. <Var>T3</Var> tries to resume it after the
                 restart.
               </>
             }
-            other={
-              <>
-                These <Var>{interrupted.length}</Var> running threads will be interrupted.{" "}
-                <Var>T3</Var> tries to resume them after the restart.
-              </>
-            }
-          />
+          >
+            These <Var>{interrupted.length}</Var> running threads will be interrupted. <Var>T3</Var>{" "}
+            tries to resume them after the restart.
+          </Plural>
         </T>
       </AlertDialogDescription>
       <ul className="max-h-48 list-disc overflow-y-auto pl-4 text-sm">
@@ -85,14 +82,14 @@ export function SidebarLiveRestartPill() {
       toastManager.add(
         stackedThreadToast({
           type: "error",
-          title: m(msg("Could not restart {product}", { product: "T3" })),
+          title: m(msg`Could not restart ${{ product: "T3" }}`),
           description: error instanceof Error ? error.message : m(msg("Restart failed.")),
         }),
       );
     }
   };
 
-  const label = gt("New code pulled · Restart");
+  const label = gt`New code pulled · Restart`;
   return (
     <SidebarMenuItem className="shrink-0">
       <Tooltip>

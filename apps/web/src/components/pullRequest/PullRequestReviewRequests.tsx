@@ -173,7 +173,7 @@ export function PullRequestReviewRequests(props: {
   return (
     <div className="space-y-0.5">
       <PullRequestGroupHeader
-        group={{ key: "reviewRequested", label: gt("Review requested") }}
+        group={{ key: "reviewRequested", label: gt`Review requested` }}
         count={entries.length}
       />
       {props.error === null ? null : (
@@ -217,10 +217,7 @@ export function PullRequestReviewRequests(props: {
                       url={pr.url}
                       label={`#${pr.number}`}
                       openLabel={openOnGitHub}
-                      ariaLabel={gt("Open #{number} on {host}", {
-                        number: pr.number,
-                        host: "GitHub",
-                      })}
+                      ariaLabel={gt`Open #${{ number: pr.number }} on ${{ host: "GitHub" }}`}
                       className={PULL_REQUEST_ROW_NUMBER_CLASS}
                     />
                   }
@@ -257,7 +254,7 @@ export function PullRequestReviewRequests(props: {
                   <Badge
                     variant="info"
                     size="sm"
-                    title={gt("A review thread is already open for this pull request")}
+                    title={gt`A review thread is already open for this pull request`}
                     render={
                       <Link
                         to="/$environmentId/$threadId"
@@ -349,12 +346,11 @@ export function PullRequestReviewDispatchBar(props: {
           <SelectTrigger
             size="sm"
             className="min-w-0"
-            aria-label={gt("Project", { $context: "noun, project selection" })}
+            aria-label={gt({ context: "noun, project selection" })`Project`}
           >
             <SelectValue>
               {(value: string | null) =>
-                projects.find((candidate) => candidate.id === value)?.title ??
-                gt("Choose a project")
+                projects.find((candidate) => candidate.id === value)?.title ?? gt`Choose a project`
               }
             </SelectValue>
           </SelectTrigger>
@@ -379,7 +375,7 @@ export function PullRequestReviewDispatchBar(props: {
       <Button
         type="button"
         size="icon"
-        aria-label={gt("Start review")}
+        aria-label={gt`Start review`}
         disabled={dispatching || blocked !== null}
         title={resolve(blocked ?? START_REVIEW)}
         onClick={() => void review(pr)}

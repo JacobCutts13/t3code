@@ -26,13 +26,11 @@ export function ThreadSettlePromptSettings() {
       serverScoped
       settingKeys={["threadSettlePrompt"]}
       {...searchableSetting("thread-settle-prompt")}
-      description={gt(
-        "Sent to the agent when a finished thread settles. Leave empty to disable. Runs an extra turn before cleanup.",
-      )}
+      description={gt`Sent to the agent when a finished thread settles. Leave empty to disable. Runs an extra turn before cleanup.`}
       resetAction={
         mixed || settings.threadSettlePrompt !== "" ? (
           <SettingResetButton
-            ariaLabel={gt("Reset prompt to run on settle")}
+            ariaLabel={gt`Reset prompt to run on settle`}
             onClick={() => updateSettings({ threadSettlePrompt: "" })}
           />
         ) : null
@@ -41,7 +39,7 @@ export function ThreadSettlePromptSettings() {
       <div className="mt-3 max-w-2xl pb-3.5">
         <Textarea
           key={`${scopeKey}:${mixed}:${settings.threadSettlePrompt}`}
-          aria-label={gt("Prompt to run on settle")}
+          aria-label={gt`Prompt to run on settle`}
           onChange={() => {
             edited.current = true;
           }}
@@ -49,8 +47,8 @@ export function ThreadSettlePromptSettings() {
           defaultValue={mixed ? "" : settings.threadSettlePrompt}
           placeholder={
             mixed
-              ? gt("Mixed. Enter instructions to apply to all selected targets.")
-              : gt("Summarise what changed and update the project notes.")
+              ? gt`Mixed. Enter instructions to apply to all selected targets.`
+              : gt`Summarise what changed and update the project notes.`
           }
           onBlur={(event) => {
             const value = event.target.value.trim();

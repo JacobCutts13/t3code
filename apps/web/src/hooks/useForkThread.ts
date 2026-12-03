@@ -14,7 +14,10 @@ import { m } from "../i18n/messages";
 /** Opens a thread a fork just created, once its shell reaches this client; returns an error otherwise. */
 export function useOpenForkedThread() {
   const navigate = useNavigate();
-  return async (targetThreadRef: ScopedThreadRef): Promise<string | null> => {
+  return async (
+    targetThreadRef: ScopedThreadRef,
+    stillOnSource: () => boolean,
+  ): Promise<string | null> => {
     if (!(await waitForThreadShell(targetThreadRef))) {
       return m(
         msg(
@@ -22,6 +25,7 @@ export function useOpenForkedThread() {
         ),
       );
     }
+    if (!stillOnSource()) return null;
     await navigate({
       to: "/$environmentId/$threadId",
       params: buildThreadRouteParams(targetThreadRef),

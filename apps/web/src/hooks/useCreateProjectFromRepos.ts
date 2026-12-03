@@ -134,10 +134,7 @@ export function useCreateProjectFromRepos() {
           fail(
             m(msg("Project created without its repositories")),
             m(
-              msg(
-                "{error} Add them in Settings → Projects → Repositories. The project is in {path}.",
-                { error: errorMessage(squashAtomCommandFailure(saved)), path: workspaceRoot },
-              ),
+              msg`${{ error: errorMessage(squashAtomCommandFailure(saved)) }} Add them in Settings → Projects → Repositories. The project is in ${{ path: workspaceRoot }}.`,
             ),
           );
         return false;
