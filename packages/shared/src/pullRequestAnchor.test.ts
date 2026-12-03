@@ -10,6 +10,8 @@ import {
 
 const gitlab = "https://gitlab.com/group/repo/-/merge_requests/7";
 const forgejo = "https://codeberg.org/owner/repo/pulls/7";
+const bitbucket = "https://bitbucket.org/workspace/repo/pull-requests/7";
+const azure = "https://dev.azure.com/org/project/_git/repo/pullrequest/7";
 
 const url = "https://github.com/owner/repo/pull/7";
 it.each(["discussion_r123", "r123", "discussion-diff-123R5-L9", "discussion-diff-123"])(
@@ -118,16 +120,41 @@ it("handles encoded hashes and rejects invalid line numbers and URLs", () => {
   expect(parsePullRequestAnchor(`${url}/files-not-a-tab`)).toBeNull();
   expect(parsePullRequestAnchor(`${url}/commits/main`)).toBeNull();
   expect(parsePullRequestAnchor(`${url}/checks/extra`)).toBeNull();
+  for (const query of ["_a=overview", "_a=commits", "_a=unknown", "discussionId=123"]) {
+    expect(parsePullRequestAnchor(`${azure}?${query}`)).toBeNull();
+  }
+  expect(parsePullRequestAnchor(`${url}?_a=files`)).toBeNull();
 });
 
 it("keeps the commit scope of a PR diff permalink", () => {
   const sha = "a".repeat(40);
+  const upperSha = sha.toUpperCase();
   expect(pullRequestLinkCommit(`${url}/commits/${sha}#diff-abcR5`)).toBe(sha);
+  expect(pullRequestLinkCommit(`${url}/commits/${upperSha}#diff-abcR5`)).toBe(sha);
   expect(pullRequestLinkCommit(`${forgejo}/commits/${sha}#diff-abcR5`)).toBe(sha);
   expect(pullRequestLinkCommit(`${url}/files#diff-abcR5`)).toBeNull();
   expect(pullRequestLinkCommit(`${gitlab}/diffs?commit_id=${sha}#${"b".repeat(40)}`)).toBe(sha);
+  expect(pullRequestLinkCommit(`${gitlab}/diffs?commit_id=${upperSha}#${"b".repeat(40)}`)).toBe(
+    sha,
+  );
   expect(pullRequestLinkCommit(`${gitlab}/diffs?commit_id=main`)).toBeNull();
   expect(pullRequestLinkCommit(`${gitlab}?commit_id=${sha}`)).toBeNull();
+});
+
+it("opens a SHA-256 commit named by a PR link", () => {
+  const sha = "a".repeat(64);
+  const commit = `${forgejo}/commits/${sha}`;
+  const digest = "fe0ea98c799ff6bd74b212310873eb13adb520aa";
+  expect(parsePullRequestAnchor(commit)).toEqual({ kind: "code" });
+  expect(pullRequestLinkCommit(commit)).toBe(sha);
+  expect(parsePullRequestAnchor(`${commit}#diff-${digest}R5`)).toEqual({
+    kind: "diff",
+    digest,
+    range: { start: 5, side: "right", end: 5, endSide: "right" },
+  });
+  expect(pullRequestLinkCommit(`${commit}#diff-${digest}R5`)).toBe(sha);
+  expect(parsePullRequestAnchor(`${forgejo}/commits/${"a".repeat(50)}`)).toBeNull();
+  expect(pullRequestLinkCommit(`${forgejo}/commits/${"a".repeat(50)}`)).toBeNull();
 });
 
 it("reads GitLab file and line anchors, letting a removed old line win", () => {
@@ -171,6 +198,11 @@ it.each([
   [`${url}/commits`, "commits"],
   [`${url}/checks?check_run_id=1`, "checks"],
   [`${forgejo}/files`, "code"],
+  [`${bitbucket}/diff`, "code"],
+  [`${bitbucket}/commits`, "commits"],
+  [`${azure}?_a=files`, "code"],
+  [`${azure}?path=%2Fsrc%2Fa.ts&discussionId=123&_a=files`, "code"],
+  [`${azure}?_a=Files`, "code"],
   [`${gitlab}/diffs`, "code"],
   [`${gitlab}/commits`, "commits"],
   [`${gitlab}/pipelines`, "checks"],
