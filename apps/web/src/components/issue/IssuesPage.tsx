@@ -54,6 +54,10 @@ import { RefreshIcon } from "~/components/ui/refresh-icon";
 import { IssueDetailPanel } from "~/components/issue/IssueDetailPanel";
 import { IssueRow, type IssueRowTarget } from "~/components/issue/IssueRow";
 import {
+  issuePanelReference,
+  useIssueIntentPrefetch,
+} from "~/components/issue/useIssueIntentPrefetch";
+import {
   issueListPreferences,
   writeIssueListPreferences,
   type IssueListPreferences,
@@ -96,6 +100,7 @@ import { isCommandPaletteOpen } from "~/commandPaletteBus";
 import { isElectron } from "~/env";
 import { useLiveRefresh } from "~/hooks/useLiveRefresh";
 import { resolveShortcutCommand, shortcutLabelForCommand } from "~/keybindings";
+import { isRightPanelShortcutBlockedByContextMenu } from "~/shortcuts/rightPanelShortcuts";
 import { isTerminalFocused } from "~/lib/terminalFocus";
 import { workspaceAreaProps } from "~/lib/workspaceFocus";
 import { usePanelAnimationSettings, usePanelPresence } from "~/panelAnimations";
@@ -115,6 +120,7 @@ import { useEnvironments, useIssuesSupported } from "~/state/environments";
 import { issueEnvironment, useIssueList } from "~/state/issues";
 import { useDebouncedValue } from "~/state/queries";
 import { primaryServerKeybindingsAtom } from "~/state/server";
+import { TYPE_TO_FOCUS_FLOATING_LAYER_SELECTOR } from "~/components/chat/composerFocusRedirect";
 
 export interface IssuesSearch extends IssueListPreferences {
   readonly selectedEnvironmentId?: EnvironmentId | undefined;
@@ -457,6 +463,15 @@ export function IssuesPage() {
         : clearedSelection,
     );
 
+  const prefetchEntry = useIssueIntentPrefetch((target) =>
+    groups.some((group) =>
+      group.rows.some(
+        (row) =>
+          row.environmentId === target.environmentId &&
+          issueEntryKey(row) === issueEntryKey(target),
+      ),
+    ),
+  );
   const selectEntry = (entry: Omit<IssueRowTarget, "host"> & { readonly host?: string }) => {
     if (rightPanelRef === null) return;
     useRightPanelStore.getState().openIssue(rightPanelRef, entry);
@@ -531,6 +546,8 @@ export function IssuesPage() {
     });
     if (command === "rightPanel.close" && !rightPanelState.isOpen) return;
     if (command !== "rightPanel.toggle" && command !== "rightPanel.close") return;
+    if (isRightPanelShortcutBlockedByContextMenu(command)) return;
+    if (document.querySelector(TYPE_TO_FOCUS_FLOATING_LAYER_SELECTOR) !== null) return;
     event.preventDefault();
     event.stopPropagation();
     if (event.repeat) return;
@@ -650,26 +667,18 @@ export function IssuesPage() {
               </p>
             ) : null}
             {group.rows.map((row) => {
-              const key = issueEntryKey(row);
-              const selected =
-                renderedSurface?.kind === "issue" &&
-                renderedSurface.environmentId === row.environmentId &&
-                issueEntryKey({
-                  ...renderedSurface,
-                  host: renderedSurface.host ?? "",
-                  projectId: renderedSurface.projectId as ProjectId,
-                }) === key;
               return (
                 <IssueRow
-                  key={`${row.environmentId}:${key}`}
+                  key={`${row.environmentId}:${issueEntryKey(row)}`}
                   entry={row}
-                  selected={selected}
+                  selected={row === panelListEntry}
                   showScope={showScope}
                   showTracker={showTracker}
                   {...(capableEnvironments.length > 1 && environmentLabels.has(row.environmentId)
                     ? { environmentLabel: environmentLabels.get(row.environmentId) }
                     : {})}
                   onSelect={selectEntry}
+                  onIntent={prefetchEntry}
                 />
               );
             })}
@@ -917,13 +926,13 @@ export function IssuesPage() {
                   key={`${panelEnvironmentId}:${renderedSurface.id}`}
                   environmentId={panelEnvironmentId}
                   listEntry={panelListEntry}
-                  reference={{
+                  reference={issuePanelReference({
                     projectId: renderedSurface.projectId as ProjectId,
                     tracker: renderedSurface.tracker as IssueTrackerKind,
-                    ...(renderedSurface.host ? { host: renderedSurface.host } : {}),
+                    host: renderedSurface.host,
                     scope: renderedSurface.scope,
                     key: renderedSurface.key,
-                  }}
+                  })}
                   onSelectPullRequest={(reference) => {
                     useRightPanelStore.getState().openPullRequest(rightPanelRef, {
                       projectId: reference.projectId,

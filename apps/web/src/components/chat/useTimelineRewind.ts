@@ -15,6 +15,7 @@ import {
   type RunId,
 } from "@t3tools/contracts";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
+import { useRouter } from "@tanstack/react-router";
 import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
@@ -79,6 +80,7 @@ export function useTimelineRewind(input: TimelineRewindInput) {
     setThreadError,
   } = input;
   const openForkedThread = useOpenForkedThread();
+  const router = useRouter();
   const createAttachmentAssetUrl = useAtomQueryRunner(assetEnvironment.createUrl, {
     reportFailure: false,
     refresh: true,
@@ -188,6 +190,7 @@ export function useTimelineRewind(input: TimelineRewindInput) {
     readonly runId: RunId;
   }) => {
     if (!activeThread || activeEnvironmentUnavailable) return;
+    const sourcePathname = (router.state.resolvedLocation ?? router.state.location).pathname;
     const targetThreadId = newThreadId();
     const targetThreadRef = scopeThreadRef(environmentId, targetThreadId);
     const result = await forkThreadFromRun({
@@ -196,7 +199,7 @@ export function useTimelineRewind(input: TimelineRewindInput) {
         sourceThreadId: input.sourceThreadId,
         targetThreadId,
         runId: input.runId,
-        title: `${activeThread.title} fork`,
+        title: m(msg("{title} fork", { title: activeThread.title })),
       },
     });
     if (result._tag === "Failure") {
@@ -209,7 +212,10 @@ export function useTimelineRewind(input: TimelineRewindInput) {
       }
       return;
     }
-    const openError = await openForkedThread(targetThreadRef);
+    const openError = await openForkedThread(
+      targetThreadRef,
+      () => router.latestLocation.pathname === sourcePathname,
+    );
     if (openError !== null) setThreadError(activeThread.id, openError);
   };
   const onForkFromRunStable = useStableCallback(onForkFromRun);
