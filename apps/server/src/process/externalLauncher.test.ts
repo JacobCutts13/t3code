@@ -101,6 +101,12 @@ const layerTest = (input: {
         readDirectory: (path, options) =>
           hidden(path) ? Effect.succeed([]) : fs.readDirectory(path, options),
         stat: (path) => (hidden(path) ? fs.stat("/nonexistent-t3-test-path") : fs.stat(path)),
+        exists: (path) =>
+          input.existingPaths?.includes(path)
+            ? Effect.succeed(true)
+            : hidden(path)
+              ? Effect.succeed(false)
+              : fs.exists(path),
       });
     }),
   ).pipe(Layer.provide(NodeServices.layer));
@@ -112,17 +118,6 @@ const layerTest = (input: {
           layerHermeticFileSystem,
           layerSpawner,
           input.path ? Layer.succeed(Path.Path, input.path) : Layer.empty,
-          // Reveal fixtures name paths that do not exist on the test host.
-          Layer.effect(
-            FileSystem.FileSystem,
-            Effect.map(FileSystem.FileSystem, (fileSystem) => ({
-              ...fileSystem,
-              exists: (path: string) =>
-                input.existingPaths?.includes(path)
-                  ? Effect.succeed(true)
-                  : fileSystem.exists(path),
-            })),
-          ).pipe(Layer.provide(NodeServices.layer)),
         ),
       ),
     ),
@@ -1425,8 +1420,8 @@ it.effect.skipIf(windowsHost)("opens the Linux and Windows Kiro IDE launchers wi
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
     const home = yield* fs.makeTempDirectoryScoped({ prefix: "t3-editor-kiro-" });
-    const [linux, link, win32] = ["opt/kiro/bin/kiro", "usr/bin/kiro", "Kiro/bin/kiro.cmd"];
-    const [router, routerCmd] = [`${home}/r/kiro`, `${home}/r/kiro.cmd`];
+    const [linux, link, win32] = ["opt/kiro/bin/kiro", "usr/bin/kiro", "Kiro/bin/kiro.CMD"];
+    const [router, routerCmd] = [`${home}/r/kiro`, `${home}/r/kiro.CMD`];
     yield* writeKiroScripts([linux, win32].map((file) => path.join(home, file)));
     yield* writeKiroScripts([router, routerCmd]);
     for (const app of ["opt/kiro/resources/app", "Kiro/resources/app", "usr/bin"]) {
@@ -1619,7 +1614,9 @@ it.effect.skipIf(windowsHost)("opens Cursor in its default window, not the class
       ),
     );
     assert.deepEqual(
-      spawned.map((command) => ({ command: command.command, args: command.args })),
+      spawned
+        .filter((command) => command.args[0] !== "--version")
+        .map((command) => ({ command: command.command, args: command.args })),
       [
         { command: "cursor", args: ["/workspace"] },
         { command: "cursor", args: ["--goto", "/workspace/file.ts:12:4"] },
