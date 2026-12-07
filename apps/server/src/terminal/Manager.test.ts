@@ -44,6 +44,7 @@ import * as Scope from "effect/Scope";
 import * as Stream from "effect/Stream";
 import * as SynchronizedRef from "effect/SynchronizedRef";
 import * as TestClock from "effect/testing/TestClock";
+import * as Tracer from "effect/Tracer";
 import { expect, vi } from "vite-plus/test";
 
 import * as ServerConfig from "../config.ts";
@@ -1032,6 +1033,33 @@ it.layer(
       }).pipe(Effect.provide(TestClock.layer())),
   );
 
+  it.effect("checks permission for a write after a pending paste finishes", () =>
+    Effect.gen(function* () {
+      const { manager, ptyAdapter } = yield* createManager();
+      const target = { threadId: "thread-1", terminalId: DEFAULT_TERMINAL_ID };
+      yield* manager.open(openInput());
+      const process = ptyAdapter.processes[0]!;
+      process.onKill = () => process.emitExit({ exitCode: 0, signal: 0 });
+      yield* manager.write({ ...target, data: "first", plainWrite: "start" }, "paste");
+      let permitted = true;
+      const canWrite = Effect.sync(() => permitted);
+      const pending = yield* manager
+        .writeAuthorized({ ...target, data: "guarded" }, canWrite)
+        .pipe(Effect.forkScoped({ startImmediately: true }));
+      expect(process.writes).toEqual(["first"]);
+
+      permitted = false;
+      yield* manager.write({ ...target, data: "last", plainWrite: "end" }, "paste");
+
+      expect(yield* Fiber.join(pending)).toBe(false);
+      expect(process.writes).toEqual(["first", "last"]);
+
+      permitted = true;
+      expect(yield* manager.writeAuthorized({ ...target, data: "guarded" }, canWrite)).toBe(true);
+      expect(process.writes).toEqual(["first", "last", "guarded"]);
+    }).pipe(Effect.provide(TestClock.layer())),
+  );
+
   it.effect.each(["raw", "close", "deadline"] as const)(
     "holds a new shell's overlong command until its terminal leaves canonical mode (%s)",
     (outcome) =>
@@ -1168,7 +1196,7 @@ it.layer(
       }).pipe(Effect.provide([TestClock.layer(), layerWithHostPlatform("linux")])),
   );
 
-  it.effect.each(["raw", "deadline", "close", "interrupt"] as const)(
+  it.effect.each(["raw", "deadline", "close", "interrupt", "denied"] as const)(
     "keeps Enter behind a held overlong line that has no newline yet (%s)",
     (outcome) =>
       Effect.gen(function* () {
@@ -1190,12 +1218,16 @@ it.layer(
         const line = `echo ${"x".repeat(5_000)}`;
 
         yield* manager.write({ ...target, data: "y\r" });
-        const pasted = yield* manager
-          .write({ ...target, data: line })
-          .pipe(Effect.forkScoped({ startImmediately: true }));
-        const enter = yield* manager
-          .write({ ...target, data: "\r" })
-          .pipe(Effect.forkScoped({ startImmediately: true }));
+        const pasted = yield* (
+          outcome === "denied"
+            ? manager.writeAuthorized({ ...target, data: line }, Effect.succeed(false))
+            : manager.write({ ...target, data: line })
+        ).pipe(Effect.forkScoped({ startImmediately: true }));
+        const enter = yield* (
+          outcome === "denied"
+            ? manager.writeAuthorized({ ...target, data: "\r" }, Effect.succeed(true))
+            : manager.write({ ...target, data: "\r" })
+        ).pipe(Effect.forkScoped({ startImmediately: true }));
         yield* answerProbe(true);
         expect(process.writes).toEqual(["y\r"]);
 
@@ -1223,10 +1255,44 @@ it.layer(
         process.emitData("$ ");
         yield* TestClock.adjust("250 millis");
         yield* answerProbe(false);
-        yield* Fiber.join(pasted);
-        yield* Fiber.join(enter);
+        const pastedResult = yield* Fiber.join(pasted);
+        const enterResult = yield* Fiber.join(enter);
+        if (outcome === "denied") {
+          expect(pastedResult).toBe(false);
+          expect(enterResult).toBe(false);
+          expect(process.writes).toEqual(["y\r"]);
+          return;
+        }
         expect(process.writes).toEqual(["y\r", line, "\r"]);
       }).pipe(Effect.provide([TestClock.layer(), layerWithHostPlatform("linux")])),
+  );
+
+  it.effect("Ctrl+C cancels a held paste start whose chunk ends a line", () =>
+    Effect.gen(function* () {
+      const probes = yield* Queue.unbounded<Deferred.Deferred<boolean>>();
+      const { manager, ptyAdapter } = yield* createManager(5, {
+        canonicalInput: () =>
+          Effect.gen(function* () {
+            const probe = yield* Deferred.make<boolean>();
+            yield* Queue.offer(probes, probe);
+            return yield* Deferred.await(probe);
+          }),
+      });
+      yield* manager.open(openInput());
+      const target = { threadId: "thread-1", terminalId: DEFAULT_TERMINAL_ID };
+      const process = ptyAdapter.processes[0]!;
+      process.onKill = () => process.emitExit({ exitCode: 0, signal: 0 });
+
+      yield* manager.write({ ...target, data: "y\r" });
+      const pasted = yield* manager
+        .write({ ...target, data: `${"x".repeat(5_000)}\n`, plainWrite: "start" }, "paste")
+        .pipe(Effect.forkScoped({ startImmediately: true }));
+      yield* Queue.take(probes).pipe(Effect.flatMap((probe) => Deferred.succeed(probe, true)));
+      yield* manager.write({ ...target, data: "\x03" }, "typing");
+      expect((yield* Fiber.join(pasted).pipe(Effect.flip))._tag).toBe("TerminalWriteError");
+      yield* manager.write({ ...target, data: "n\r" }, "typing");
+      expect(process.writes).toEqual(["y\r", "\x03", "n\r"]);
+    }).pipe(Effect.provide([TestClock.layer(), layerWithHostPlatform("linux")])),
   );
 
   it.effect("does not reserve the terminal when writing a paste start fails", () =>
@@ -2003,6 +2069,37 @@ it.layer(
       }).pipe(Effect.provide(TestClock.layer())),
   );
 
+  it.effect("does not start a trace span for each output chunk", () =>
+    Effect.gen(function* () {
+      let spans = 0;
+      const tracer = Tracer.make({
+        span(options) {
+          spans++;
+          return new Tracer.NativeSpan(options);
+        },
+      });
+      const { manager, ptyAdapter } = yield* createManager(5, { processKillGraceMs: 0 }).pipe(
+        Effect.provideService(Tracer.Tracer, tracer),
+      );
+      const outputs = yield* Queue.unbounded<void>();
+      const unsubscribe = yield* manager.subscribe((event) =>
+        event.type === "output" ? Queue.offer(outputs, undefined).pipe(Effect.asVoid) : Effect.void,
+      );
+      yield* Effect.addFinalizer(() => Effect.sync(unsubscribe));
+      yield* manager.open(openInput());
+      const process = ptyAdapter.processes[0]!;
+
+      const chunks = 50;
+      const before = spans;
+      for (let index = 0; index < chunks; index++) {
+        process.emitData(`line ${index}\n`);
+        yield* Queue.take(outputs);
+      }
+
+      expect(spans - before).toBeLessThan(chunks);
+    }).pipe(Effect.provide(TestClock.layer())),
+  );
+
   it.effect("caps incrementally appended history without losing partial or empty lines", () =>
     Effect.gen(function* () {
       const { manager, ptyAdapter } = yield* createManager(3);
@@ -2045,6 +2142,35 @@ it.layer(
       expect(snapshot?.history).toBe("aa😀\rEND");
       expect(snapshot?.sequence).toBe(reopened.sequence);
     }),
+  );
+
+  it.effect("closes a terminal while another terminal's history is still debouncing", () =>
+    Effect.gen(function* () {
+      const { manager, ptyAdapter, logsDir } = yield* createManager();
+      const outputSeen = new Map([
+        ["thread-1", yield* Deferred.make<void>()],
+        ["thread-2", yield* Deferred.make<void>()],
+      ]);
+      const unsubscribe = yield* manager.subscribe((event) => {
+        const seen = event.type === "output" ? outputSeen.get(event.threadId) : undefined;
+        return seen ? Deferred.succeed(seen, undefined).pipe(Effect.asVoid) : Effect.void;
+      });
+      yield* Effect.addFinalizer(() => Effect.sync(unsubscribe));
+      yield* manager.open(openInput({ threadId: "thread-2" }));
+      yield* manager.open(openInput());
+      const [busy, closing] = ptyAdapter.processes;
+      for (const process of [busy!, closing!]) {
+        process.onKill = () => process.emitExit({ exitCode: 0, signal: 0 });
+      }
+
+      busy!.emitData("busy output");
+      yield* Deferred.await(outputSeen.get("thread-2")!);
+      closing!.emitData("last words");
+      yield* Deferred.await(outputSeen.get("thread-1")!);
+      yield* manager.close({ threadId: "thread-1" });
+
+      expect(yield* readFileString(yield* historyLogPath(logsDir))).toBe("last words");
+    }).pipe(Effect.provide(TestClock.layer())),
   );
 
   it.effect("clears a terminal that keeps printing while its history is saved", () =>

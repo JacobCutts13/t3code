@@ -7,6 +7,7 @@ import {
   type ProjectProviderInstanceOverride,
   type ProjectSettingsOverrides,
   type ProviderCloudEnvironment,
+  type ProviderInstanceConfig,
   type ProviderInstanceId,
   sessionGrantsScope,
   type ServerSettings,
@@ -91,6 +92,20 @@ export function resolveRemoteOperateAccess(input: {
 export type ProviderInstanceOverrideUpdate =
   | { readonly enabled: boolean | undefined }
   | { readonly cloudEnvironment: ProviderCloudEnvironment | undefined };
+
+/** Older servers save an instance without the fields their schema lacks (e.g. `usageAccess`). */
+export function providerInstanceFieldsDropped(
+  sent: ProviderInstanceConfig,
+  saved: ProviderInstanceConfig | undefined,
+): boolean {
+  if (saved === undefined) return false;
+  return Object.entries(sent).some(
+    ([key, value]) =>
+      key !== "config" &&
+      value !== undefined &&
+      saved[key as keyof ProviderInstanceConfig] === undefined,
+  );
+}
 
 export function buildProviderInstanceOverridePatch(
   settings: Pick<ServerSettings, "projectSettingsOverrides">,

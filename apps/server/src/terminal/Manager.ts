@@ -72,6 +72,7 @@ import * as Queue from "effect/Queue";
 import * as Result from "effect/Result";
 import * as Schema from "effect/Schema";
 import * as Scope from "effect/Scope";
+import * as Semaphore from "effect/Semaphore";
 import * as Stream from "effect/Stream";
 import * as SynchronizedRef from "effect/SynchronizedRef";
 
@@ -241,6 +242,12 @@ export class TerminalManager extends Context.Service<
       input: TerminalWriteInput,
       viewerId?: string,
     ) => Effect.Effect<void, TerminalError>;
+
+    /** Checks permission after any wait. Returns true only when input reaches the PTY. */
+    readonly writeAuthorized: (
+      input: Pick<TerminalWriteInput, "threadId" | "terminalId" | "data" | "expectedPid">,
+      canWrite: Effect.Effect<boolean>,
+    ) => Effect.Effect<boolean, TerminalError>;
 
     readonly resize: (
       input: TerminalResizeInput,
@@ -2526,6 +2533,9 @@ export const makeWithOptions = Effect.fn("TerminalManager.makeWithOptions")(func
   });
 
   const persistedHistory = new WeakMap<BoundedTerminalHistory, TerminalHistoryPersistenceCursor>();
+  // Flushes run outside the worker's dispatcher; writes stay one at a time, as when it ran them
+  // all. Distinct terminal ids can also share a file on case-insensitive filesystems.
+  const historyWrites = yield* Semaphore.make(1);
   const persistWorker = yield* makeKeyedCoalescingWorker<
     string,
     PersistHistoryRequest,
@@ -2558,6 +2568,7 @@ export const makeWithOptions = Effect.fn("TerminalManager.makeWithOptions")(func
           flag: update.append ? "a" : "w",
         })
         .pipe(
+          historyWrites.withPermits(1),
           Effect.tap(() => Effect.sync(() => persistedHistory.set(request.history, update.cursor))),
           Effect.catch((error) =>
             Effect.logWarning("failed to persist terminal history", {
@@ -2570,7 +2581,8 @@ export const makeWithOptions = Effect.fn("TerminalManager.makeWithOptions")(func
     }),
   });
 
-  const queuePersist = Effect.fn("terminal.queuePersist")(function* (
+  // Runs for every output chunk; a span each would flood the trace file.
+  const queuePersist = Effect.fnUntraced(function* (
     threadId: string,
     terminalId: string,
     history: BoundedTerminalHistory,
@@ -2597,7 +2609,7 @@ export const makeWithOptions = Effect.fn("TerminalManager.makeWithOptions")(func
       history,
       immediate: true,
     });
-    yield* flushPersist(threadId, terminalId);
+    yield* persistWorker.flushKey(toSessionKey(threadId, terminalId));
   });
 
   const readHistoryTail = Effect.fn("terminal.readHistoryTail")(function* (filePath: string) {
@@ -2847,7 +2859,8 @@ export const makeWithOptions = Effect.fn("TerminalManager.makeWithOptions")(func
     },
   );
 
-  const drainProcessEvents = Effect.fn("terminal.drainProcessEvents")(function* (
+  // Runs for every output burst; a span each would flood the trace file.
+  const drainProcessEvents = Effect.fnUntraced(function* (
     session: TerminalSessionState,
     expectedPid: number,
   ) {
@@ -4121,6 +4134,7 @@ export const makeWithOptions = Effect.fn("TerminalManager.makeWithOptions")(func
     input: TerminalWriteInput,
     viewerId: string | undefined,
     hold: { release?: (written: boolean) => void },
+    canWrite: Effect.Effect<boolean> | undefined,
   ) {
     const terminalId = input.terminalId;
     const phase = input.bracketedPaste ?? input.plainWrite;
@@ -4217,9 +4231,11 @@ export const makeWithOptions = Effect.fn("TerminalManager.makeWithOptions")(func
         firstInputs.get(process) ??
         (overlong || !watchedInputs.has(process) ? yield* watchRawInput(session, process) : true);
       if (overlong && raw !== true) {
-        const line = /[\r\n]$/.test(input.data)
-          ? undefined
-          : { written: Deferred.makeUnsafe<boolean>(), cancel: Deferred.makeUnsafe<void>() };
+        // A split write's first chunk stays cancellable even when it happens to end a line.
+        const line =
+          /[\r\n]$/.test(input.data) && phase !== "start"
+            ? undefined
+            : { written: Deferred.makeUnsafe<boolean>(), cancel: Deferred.makeUnsafe<void>() };
         if (line) {
           heldLines.set(process, line);
           hold.release = (written) => {
@@ -4246,19 +4262,28 @@ export const makeWithOptions = Effect.fn("TerminalManager.makeWithOptions")(func
     }
 
     // A write that waits for a paste belongs to the same PTY even if its session restarts.
-    let active = activePastes.get(process);
-    while (active) {
-      if (phase === "start" && active.owner === viewerId) {
-        return yield* writeError("Split terminal write already active");
+    while (true) {
+      const active = activePastes.get(process);
+      if (active) {
+        if (phase === "start" && active.owner === viewerId) {
+          return yield* writeError("Split terminal write already active");
+        }
+        yield* Deferred.await(active.finished);
+        if (session.process !== process || session.status !== "running") {
+          return yield* new TerminalNotRunningError({ threadId: input.threadId, terminalId });
+        }
+        continue;
       }
-      yield* Deferred.await(active.finished);
+      if (canWrite === undefined) break;
+      if (!(yield* canWrite)) return false;
       if (session.process !== process || session.status !== "running") {
-        return yield* new TerminalNotRunningError({ threadId: input.threadId, terminalId });
+        return yield* new TerminalProcessChangedError();
       }
-      active = activePastes.get(process);
+      if (!activePastes.has(process)) break;
     }
     if (phase !== "start" || viewerId === undefined) {
-      return yield* writeData(input.data, input.binary);
+      yield* writeData(input.data, input.binary);
+      return true;
     }
     if (bracketed && !input.data.startsWith(TERMINAL_BRACKETED_PASTE_START)) {
       return yield* writeError("Missing start of bracketed paste");
@@ -4299,15 +4324,23 @@ export const makeWithOptions = Effect.fn("TerminalManager.makeWithOptions")(func
     );
   });
 
-  const write: TerminalManager["Service"]["write"] = Effect.fn("terminal.write")(
-    function* (input, viewerId) {
-      const hold: { release?: (written: boolean) => void } = {};
-      // A held line lets later input through only once it is written or has failed.
-      return yield* writeInput(input, viewerId, hold).pipe(
-        Effect.onExit((exit) => Effect.sync(() => hold.release?.(Exit.isSuccess(exit)))),
-      );
-    },
-  );
+  const performWrite = Effect.fn("terminal.write")(function* (
+    input: TerminalWriteInput,
+    viewerId?: string,
+    canWrite?: Effect.Effect<boolean>,
+  ) {
+    const hold: { release?: (written: boolean) => void } = {};
+    // A held line lets later input through only once it is written or has failed.
+    return yield* writeInput(input, viewerId, hold, canWrite).pipe(
+      Effect.onExit((exit) =>
+        Effect.sync(() => hold.release?.(Exit.isSuccess(exit) && exit.value !== false)),
+      ),
+    );
+  });
+  const write: TerminalManager["Service"]["write"] = (input, viewerId) =>
+    performWrite(input, viewerId).pipe(Effect.asVoid);
+  const writeAuthorized: TerminalManager["Service"]["writeAuthorized"] = (input, canWrite) =>
+    performWrite(input, undefined, canWrite).pipe(Effect.map((result) => result === true));
 
   const resizeLocked = Effect.fn("terminal.resize")(function* (
     input: TerminalResizeInput,
@@ -4503,6 +4536,7 @@ export const makeWithOptions = Effect.fn("TerminalManager.makeWithOptions")(func
     observeStream,
     resyncStream,
     write,
+    writeAuthorized,
     resize,
     clear,
     close,

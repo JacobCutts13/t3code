@@ -265,6 +265,17 @@ describe("document preview contents", () => {
     expect(pages(String.raw`{\rtf1\pard\pagebb A\par{\pard B\par}C\par}`)).toEqual(["AB", "C"]);
     // A reset inside a group that closes before the paragraph's text does not cancel its break.
     expect(pages(String.raw`{\rtf1\pard\pagebb A\par{\pard}B\par}`)).toEqual(["A", "B"]);
+    // A group that sets the property and closes before any text breaks no page.
+    expect(pages(String.raw`{\rtf1\pard A\par{\pagebb}B\par C\par}`)).toEqual(["ABC"]);
+    // Once a paragraph has text, a group setting the property again moves nothing.
+    expect(pages(String.raw`{\rtf1\pard X\par\pard\pagebb A{\pagebb}B\par}`)).toEqual(["X", "AB"]);
+    // A row, section or column break has no \par, so its next paragraph still breaks.
+    expect(pages(String.raw`{\rtf1\pard A\sect\sectd\pard\pagebb B\par}`)).toEqual(["A", "B"]);
+    expect(pages(String.raw`{\rtf1\pard A\column\pard\pagebb B\par}`)).toEqual(["A", "B"]);
+    expect(pages(String.raw`{\rtf1\pard\intbl A\cell\row\pard\pagebb B\par}`)).toEqual([
+      "A\t",
+      "B",
+    ]);
     const footnote = openRtf(bytes(String.raw`{\rtf1 A{\footnote Note\par\pard\pagebb More}B}`));
     if (footnote.type !== "document") throw new Error("Expected document");
     expect(footnote.pages.map((page) => page.html)).toEqual([
@@ -410,6 +421,10 @@ O, then {\up0 level} again.}
   it.each([
     '<a href="a.xhtml#target"><img src="dot.svg" alt="Opening scene"/></a>',
     '<a href="a.xhtml#target" title="Opening scene"><img src="dot.svg" alt=""/></a>',
+    '<a href="a.xhtml#target" aria-label="Opening scene"><img src="dot.svg" alt=""/></a>',
+    '<a href="a.xhtml#target" aria-label="Opening scene" title="Not the label"><img src="dot.svg" alt=""/></a>',
+    '<a href="a.xhtml#target" aria-label=" Opening   scene ">Not the label</a>',
+    '<a href="a.xhtml#target" aria-label=" ">Opening scene</a>',
     '<a href="a.xhtml#target"><span><img src="dot.svg" alt=" " title="Opening"/></span> scene</a>',
   ])("keeps image-labeled EPUB contents: %s", async (link) => {
     const archive = new JSZip()
@@ -1691,6 +1706,18 @@ Third}`;
     });
   });
 
+  it("keeps ODT footnote citations inline on styled paragraphs", async () => {
+    const archive = new JSZip().file(
+      "content.xml",
+      '<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"><office:automatic-styles><style:style style:name="P1" style:family="paragraph"><style:text-properties fo:font-weight="normal" fo:font-style="normal"/></style:style></office:automatic-styles><office:body><office:text><text:p>Body<text:note text:id="ftn1" text:note-class="footnote"><text:note-citation>1</text:note-citation><text:note-body><text:p text:style-name="P1">Note</text:p></text:note-body></text:note></text:p></office:text></office:body></office:document-content>',
+    );
+    const result = await openDocument(archive, "odt");
+    if (result.type !== "document") throw new Error("Expected document");
+    expect(result.pages[0]!.html).toBe(
+      "<p>Body<sup>1</sup></p><hr><p data-odf-normal-weight data-odf-normal-style><sup>1</sup>Note</p>",
+    );
+  });
+
   it("keeps OpenDocument image descriptions in image alt text", async () => {
     const archive = new JSZip()
       .file(
@@ -1709,6 +1736,62 @@ Third}`;
     expect(result.pages[0]!.html).toMatch(
       /^<p><img src="data:image\/png;base64,[^"]+" alt="Logo Research &amp; &quot;Design&quot;">Visible caption<\/p>$/,
     );
+  });
+
+  it("renders ODT, ODP and notebook JPEGs with metadata larger than 256 KiB", async () => {
+    const metadata = Buffer.alloc(65_537);
+    metadata.set([0xff, 0xe2, 0xff, 0xff]);
+    const jpeg = Buffer.concat([
+      Buffer.from([0xff, 0xd8]),
+      ...Array.from({ length: 5 }, () => metadata),
+      Buffer.from([0xff, 0xc0, 0, 11, 8, 0, 35, 0, 33]),
+    ]);
+    for (const [kind, body] of [
+      [
+        "odt",
+        '<office:text><text:p><draw:frame><draw:image l:href="photo.jpg"/><s:title>Photo</s:title></draw:frame></text:p></office:text>',
+      ],
+      [
+        "odp",
+        '<office:presentation><draw:page><draw:frame><draw:image l:href="photo.jpg"/><s:title>Photo</s:title></draw:frame></draw:page></office:presentation>',
+      ],
+    ] as const) {
+      const archive = new JSZip()
+        .file(
+          "content.xml",
+          '<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0" xmlns:l="http://www.w3.org/1999/xlink" xmlns:s="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0">' +
+            `<office:body>${body}</office:body></office:document-content>`,
+        )
+        .file("photo.jpg", jpeg);
+      const result = await openDocument(archive, kind);
+      if (result.type !== "document") throw new Error("Expected document");
+      expect(result.pages[0]!.html).toMatch(
+        /<img src="data:image\/jpeg;base64,[^"]+" alt="Photo">/,
+      );
+    }
+    const notebook = openNotebook(
+      bytes(
+        JSON.stringify({
+          nbformat: 4,
+          cells: [
+            {
+              cell_type: "code",
+              source: "",
+              outputs: [
+                {
+                  output_type: "display_data",
+                  data: { "image/jpeg": jpeg.toString("base64"), "text/plain": "Photo" },
+                },
+              ],
+            },
+          ],
+        }),
+      ),
+    );
+    if (notebook.type !== "notebook") throw new Error("Expected notebook");
+    expect(notebook.cells[0]!.outputs).toEqual([
+      { kind: "image", text: `data:image/jpeg;base64,${jpeg.toString("base64")}` },
+    ]);
   });
 
   it("reads EPUB chapters in spine order and removes active and remote content", async () => {
