@@ -183,12 +183,16 @@ export function sortThreadTreeRoots<T>(
   sort: (threads: readonly T[]) => readonly T[],
   keepsOwnPlace: (root: T) => boolean = () => false,
 ): T[] {
-  const members = roots.flatMap((root) =>
-    keepsOwnPlace(root) ? [root] : [root, ...threadTreeDescendants(tree, root)],
-  );
-  if (members.length === roots.length) return [...sort(roots)];
+  const rootByDescendant = new Map<T, T>();
+  const members = roots.flatMap((root) => {
+    if (keepsOwnPlace(root)) return [root];
+    const descendants = threadTreeDescendants(tree, root);
+    for (const child of descendants) rootByDescendant.set(child, root);
+    return [root, ...descendants];
+  });
+  if (rootByDescendant.size === 0) return [...sort(roots)];
   const ordered = new Set<T>();
-  for (const thread of sort(members)) ordered.add(tree.root(thread));
+  for (const thread of sort(members)) ordered.add(rootByDescendant.get(thread) ?? thread);
   return [...ordered];
 }
 
