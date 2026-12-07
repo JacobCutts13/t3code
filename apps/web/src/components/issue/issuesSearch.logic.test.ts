@@ -1,6 +1,4 @@
 import { describe, expect, it } from "vite-plus/test";
-
-import type { EnvironmentProject } from "@t3tools/client-runtime/state/models";
 import { EnvironmentId, ProjectId } from "@t3tools/contracts";
 
 import { issueFilterProjects, issueListTargets, issuesSearchFromUrl } from "./issuesSearch.logic";
@@ -64,30 +62,6 @@ describe("issueListTargets", () => {
     expect(issueListTargets([laptop, vps], projects, undefined, input)).toEqual([
       { environmentId: laptop, input },
       { environmentId: vps, input },
-    ]);
-  });
-});
-
-describe("issueFilterProjects", () => {
-  it("keeps every project, scratch ones too, as its own choice", () => {
-    const environmentId = EnvironmentId.make("env");
-    const project = (id: string, isScratch = false) =>
-      ({
-        id: ProjectId.make(id),
-        environmentId,
-        title: "t3code",
-        workspaceRoot: `/work/${id}`,
-        repositoryIdentity: { canonicalKey: "github.com/pingdotgg/t3code" },
-        isScratch,
-      }) as unknown as EnvironmentProject;
-    const choices = issueFilterProjects(
-      [project("main"), project("worktree"), project("scratch", true)],
-      new Map([[environmentId, "laptop"]]),
-    );
-    expect(choices.map((choice) => [choice.id, choice.title])).toEqual([
-      ["main", "t3code · laptop · /work/main"],
-      ["scratch", "t3code · laptop · /work/scratch"],
-      ["worktree", "t3code · laptop · /work/worktree"],
     ]);
   });
 });

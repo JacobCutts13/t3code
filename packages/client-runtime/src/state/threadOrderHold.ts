@@ -26,6 +26,7 @@ export function createPendingThreadOrderHold(input: {
   readonly serverConfigsAtom: Atom.Atom<ReadonlyMap<EnvironmentId, unknown>>;
   readonly queuedThreadKeysAtom?: Atom.Atom<ReadonlySet<string>>;
   readonly label: string;
+  readonly nestedThreads?: boolean;
 }) {
   const { registry } = input;
   const pendingThreadOrderAtom = Atom.make<PendingThreadOrder | null>(null).pipe(
@@ -75,6 +76,7 @@ export function createPendingThreadOrderHold(input: {
       const ordered = getThreadListV2OrderedSection({
         threads,
         section: current.section,
+        nestedThreads: input.nestedThreads,
         now: new Date(nowMs).toISOString(),
         ...(input.queuedThreadKeysAtom
           ? { queuedThreadKeys: registry.get(input.queuedThreadKeysAtom) }

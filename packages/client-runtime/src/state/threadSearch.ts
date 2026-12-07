@@ -21,6 +21,7 @@ import { threadSearchPullRequests } from "@t3tools/shared/threadPullRequests";
 
 import type { EnvironmentThreadShell } from "./models.ts";
 import { getThreadSortTimestamp } from "./threadSort.ts";
+import { isThreadTreeRow, type ThreadTreeThread } from "./threadTree.ts";
 
 // When this client last sent an open per thread, by its own clock: a server
 // timestamp would be off by any clock skew. Reopening the same active thread
@@ -97,6 +98,18 @@ export function filterSearchableThreads<
       thread.handoff?.state !== "departed" &&
       thread.delegatedFrom == null &&
       isListedThreadLineage(thread.lineage),
+  );
+}
+
+export function filterSearchableThreadTreeRows<
+  T extends ThreadTreeThread & Pick<EnvironmentThreadShell, "archivedAt" | "handoff">,
+>(threads: readonly T[]): T[] {
+  return threads.filter(
+    (thread) =>
+      thread.archivedAt === null &&
+      thread.handoff?.state !== "departed" &&
+      thread.delegatedFrom == null &&
+      isThreadTreeRow(thread),
   );
 }
 

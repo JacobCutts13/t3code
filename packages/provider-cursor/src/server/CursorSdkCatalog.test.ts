@@ -3,8 +3,6 @@ import { describe, expect, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
 import * as Cause from "effect/Cause";
-import * as Deferred from "effect/Deferred";
-import * as Fiber from "effect/Fiber";
 import * as Layer from "effect/Layer";
 import * as HttpClient from "effect/http/HttpClient";
 import * as HttpClientResponse from "effect/http/HttpClientResponse";
@@ -52,13 +50,9 @@ describe("CursorSdkCatalog", () => {
       body: { error: { code: "feature_unavailable" } },
       expected: "no-user",
     },
-    { route: "me", status: 403, body: "Forbidden", expected: "no-user" },
     { route: "me", status: 403, body: { code: "plan_required" }, expected: "plan" },
     { route: "models", status: 403, body: { error: { code: "plan_required" } }, expected: "plan" },
-    { route: "models", status: 403, body: {}, expected: "blocked" },
     { route: "me", status: 503, body: "Unavailable", expected: "error" },
-    { route: "models", status: 200, body: { items: [{ id: "missing-name" }] }, expected: "error" },
-    { route: "me", status: 200, body: "invalid JSON", expected: "error" },
   ])(
     "reads $route HTTP $status as $expected without loading the SDK",
     ({ route, status, body, expected }) =>

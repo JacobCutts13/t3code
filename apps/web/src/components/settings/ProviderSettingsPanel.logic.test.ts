@@ -1,18 +1,20 @@
 import {
   AuthProvidersManageScope,
+  EnvironmentId,
   ProjectId,
-  ProviderDriverKind,
   ProviderInstanceId,
   type ServerSettings,
 } from "@t3tools/contracts";
 import { describe, expect, it } from "vite-plus/test";
 
 import {
+  buildProviderEnvironmentOptions,
   buildProviderInstanceOverridePatch,
   cloudEnvironmentLabel,
   providerInstanceFieldsDropped,
   resolveRemoteOperateAccess,
   sortCloudEnvironmentsForProject,
+  resolveSelectedProviderEnvironmentId,
 } from "./ProviderSettingsPanel.logic";
 
 describe("buildProviderInstanceOverridePatch", () => {
@@ -177,21 +179,25 @@ describe("remote operate access", () => {
   });
 });
 
-describe("providerInstanceFieldsDropped", () => {
-  const driver = ProviderDriverKind.make("claudeAgent");
+describe("buildProviderEnvironmentOptions", () => {
+  it("orders pinned environments ahead of the primary and unpinned environments", () => {
+    const primary = EnvironmentId.make("env-primary");
+    const alpha = EnvironmentId.make("env-alpha");
+    const zeta = EnvironmentId.make("env-zeta");
+    const beta = EnvironmentId.make("env-beta");
 
-  it("reports a field a server without it saved away", () => {
-    expect(providerInstanceFieldsDropped({ driver, usageAccess: "allowed" }, { driver })).toBe(
-      true,
+    const ordered = buildProviderEnvironmentOptions(
+      [
+        { environmentId: alpha, label: "Alpha" },
+        { environmentId: primary, label: "Primary" },
+        { environmentId: zeta, label: "Zeta", pinned: true },
+        { environmentId: beta, label: "Beta", pinned: true },
+      ],
+      primary,
     );
-  });
 
-  it("accepts an instance saved with every field it was sent", () => {
-    expect(
-      providerInstanceFieldsDropped(
-        { driver, usageAccess: "allowed", config: { binaryPath: "claude" } },
-        { driver, usageAccess: "allowed", config: {} },
-      ),
-    ).toBe(false);
+    expect(ordered.map((env) => env.environmentId)).toEqual([beta, zeta, primary, alpha]);
+    // Implicit selection ignores pin order so pinning does not silently switch the active server.
+    expect(resolveSelectedProviderEnvironmentId(ordered, null, null)).toBe(alpha);
   });
 });

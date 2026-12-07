@@ -11,10 +11,10 @@ import type {
 import {
   isListedThreadLineage,
   isProviderNativeSubagentThread,
-  OrchestrationV2ThreadShell,
+  type OrchestrationV2ThreadShell,
 } from "@t3tools/contracts";
-import * as Schema from "effect/Schema";
 import { Atom } from "effect/reactivity";
+import { sameData } from "./sameData.ts";
 
 import type { EnvironmentThreadShell, PendingSubagentRequest } from "./models.ts";
 import { delegatedChildIsWorking, presentThreadShell, threadRuntimeIsActive } from "./models.ts";
@@ -68,7 +68,10 @@ export function isShownUnderParent(
   lineage: OrchestrationV2ThreadShell["lineage"],
   delegatedUnderParent: ReadonlySet<string>,
 ): boolean {
-  return !isListedThreadLineage(lineage) || delegatedUnderParent.has(threadKey(ref));
+  return (
+    !isListedThreadLineage(lineage) ||
+    (delegatedUnderParent.size > 0 && delegatedUnderParent.has(threadKey(ref)))
+  );
 }
 
 /**
@@ -186,7 +189,7 @@ const asksParent = (thread: OrchestrationV2ThreadShell) =>
  * environment's threads delegated to linked environments, with what each one, or its
  * own subagents, asks.
  */
-function pendingSubagentRequestsByThread(
+export function pendingSubagentRequestsByThread(
   threads: ReadonlyArray<OrchestrationV2ThreadShell>,
   delegated: ReadonlyArray<{
     readonly parentThreadId: ThreadId;
@@ -301,33 +304,39 @@ export function childThreadInputsTitle(
   );
 }
 
-const sameWireThreadShell = Schema.toEquivalence(OrchestrationV2ThreadShell);
-
-// While a run streams, the server bumps the shell's timestamps, item counts and
-// latest message several times a second. Only the zero crossing of the counts
-// says anything (whether the thread has started). Once the run stops every
-// field counts again, so snooze wakes and failure times read the current value.
-function sameApartFromStreaming(
+// Quiet shells hold through recorded opens (which only rank search, read from live
+// shells) and, while a run streams, through timestamps, item counts and latest message.
+// Only the zero crossing of the counts says whether a running thread has started. Once
+// the run stops every other field counts again, so snooze wakes and failure times update.
+function sameQuietThreadShell(
   previous: EnvironmentThreadShell,
   next: EnvironmentThreadShell,
 ): boolean {
-  if (
-    previous.environmentId !== next.environmentId ||
-    previous.connectionPhase !== next.connectionPhase ||
-    previous.pendingSubagentRequest !== next.pendingSubagentRequest ||
-    previous.remoteWorking !== next.remoteWorking ||
-    !threadRuntimeIsActive(next.runtime)
-  ) {
-    return false;
+  return (
+    previous.environmentId === next.environmentId &&
+    previous.connectionPhase === next.connectionPhase &&
+    previous.pendingSubagentRequest === next.pendingSubagentRequest &&
+    previous.remoteWorking === next.remoteWorking &&
+    sameQuietThread(previous.source, next.source, threadRuntimeIsActive(next.runtime))
+  );
+}
+
+/** The server's side of `sameQuietThreadShell`. `running`: the run of `after` is active. */
+export function sameQuietThread(
+  before: OrchestrationV2ThreadShell,
+  after: OrchestrationV2ThreadShell,
+  running: boolean,
+): boolean {
+  if (!running) {
+    return sameData({ ...before, opens: after.opens }, after);
   }
-  const before = previous.source;
-  const after = next.source;
   return (
     before.itemCount > 0 === after.itemCount > 0 &&
     before.visibleItemCount > 0 === after.visibleItemCount > 0 &&
-    sameWireThreadShell(
+    sameData(
       {
         ...before,
+        opens: after.opens,
         updatedAt: after.updatedAt,
         itemCount: after.itemCount,
         visibleItemCount: after.visibleItemCount,
@@ -609,14 +618,13 @@ export function createEnvironmentThreadShellAtoms(input: {
     }).pipe(Atom.withLabel(`environment-thread-shell:${key}`));
   });
 
-  // Keeps the previous shell while only streaming ticks changed. During a run,
-  // its timestamps, item counts and latest message are as of the last kept
-  // change; anything that needs them current reads threadShellAtom.
+  // Keeps the previous shell while only recorded opens or (during a run) streaming
+  // ticks changed; anything that needs live opens or counts reads threadShellAtom.
   const quietThreadShellAtomFamily = Atom.family((key: string) => {
     let previous: EnvironmentThreadShell | null = null;
     return Atom.make((get) => {
       const next = get(threadShellAtomFamily(key));
-      if (previous !== null && next !== null && sameApartFromStreaming(previous, next)) {
+      if (previous !== null && next !== null && sameQuietThreadShell(previous, next)) {
         return previous;
       }
       previous = next;
@@ -957,8 +965,8 @@ export function createEnvironmentThreadShellAtoms(input: {
     }).pipe(Atom.withLabel(label));
   };
 
-  const navigationThreadShellsAtom = shellListAtom(
-    "environment-navigation-thread-shells",
+  const liveNavigationThreadShellsAtom = shellListAtom(
+    "environment-live-navigation-thread-shells",
     (get) => {
       const underParent = get(delegatedUnderParentAtom);
       return (shell) =>
@@ -970,10 +978,40 @@ export function createEnvironmentThreadShellAtoms(input: {
     },
   );
 
-  /** navigationThreadShellsAtom plus the child threads a list nests under their parents. */
-  const treeThreadShellsAtom = shellListAtom(
-    "environment-tree-thread-shells",
+  const liveThreadTreeShellsAtom = shellListAtom(
+    "environment-live-thread-tree-shells",
     () => isThreadTreeRow,
+  );
+
+  const quietListAtom = (label: string, live: Atom.Atom<ReadonlyArray<EnvironmentThreadShell>>) => {
+    let previous: ReadonlyArray<EnvironmentThreadShell> = [];
+    return Atom.make((get) => {
+      const next = [...get(live)];
+      for (const [index, shell] of next.entries()) {
+        const held = previous[index];
+        if (
+          held !== undefined &&
+          held !== shell &&
+          held.environmentId === shell.environmentId &&
+          held.id === shell.id &&
+          sameQuietThreadShell(held, shell)
+        ) {
+          next[index] = held;
+        }
+      }
+      if (arrayElementsEqual(previous, next)) return previous;
+      previous = next;
+      return next;
+    }).pipe(Atom.withLabel(label));
+  };
+
+  const navigationThreadShellsAtom = quietListAtom(
+    "environment-navigation-thread-shells",
+    liveNavigationThreadShellsAtom,
+  );
+  const treeThreadShellsAtom = quietListAtom(
+    "environment-tree-thread-shells",
+    liveThreadTreeShellsAtom,
   );
 
   return {
@@ -987,6 +1025,8 @@ export function createEnvironmentThreadShellAtoms(input: {
     hiddenThreadKeysAtom,
     anyEnvironmentHidingAtom,
     quietThreadShellsAtom,
+    liveNavigationThreadShellsAtom,
+    liveThreadTreeShellsAtom,
     navigationThreadShellsAtom,
     treeThreadShellsAtom,
     delegatedUnderParentAtom,
