@@ -36,17 +36,15 @@ export function CursorCloudEnvironmentRow({
     options.push({ value: value.id, label: cloudEnvironmentLabel(value) ?? value.id });
   }
   const current = hasProject ? (value?.id ?? RUN_LOCALLY) : RUN_LOCALLY;
-  const runLocally = gt("Run locally");
+  const runLocally = gt`Run locally`;
   const label = options.find((option) => option.value === current)?.label ?? runLocally;
   return (
     <SettingsRow
-      title={gt("Cloud environment")}
+      title={gt`Cloud environment`}
       description={
         hasProject
-          ? gt(
-              "Cursor threads in this project start a Cursor Cloud agent from the pushed branch and open a pull request.",
-            )
-          : gt("Choose a project above to run its Cursor threads in a Cursor Cloud environment.")
+          ? gt`Cursor threads in this project start a Cursor Cloud agent from the pushed branch and open a pull request.`
+          : gt`Choose a project above to run its Cursor threads in a Cursor Cloud environment.`
       }
       control={
         <div className="w-full sm:w-80">
@@ -62,7 +60,7 @@ export function CursorCloudEnvironmentRow({
               );
             }}
           >
-            <SelectTrigger size="sm" aria-label={gt("Cloud environment")}>
+            <SelectTrigger size="sm" aria-label={gt`Cloud environment`}>
               <SelectValue>{label}</SelectValue>
             </SelectTrigger>
             <SelectPopup align="start" alignItemWithTrigger={false}>

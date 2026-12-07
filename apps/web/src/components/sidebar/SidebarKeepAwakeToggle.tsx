@@ -16,7 +16,7 @@ export function SidebarKeepAwakeToggle() {
         <TooltipTrigger
           render={
             <Toggle
-              aria-label={gt("Keep this {product} awake", { product: "Mac" })}
+              aria-label={gt`Keep this ${{ product: "Mac" }} awake`}
               pressed={on}
               onPressedChange={(next) => void setKeepAwake(next)}
               variant="ghost"

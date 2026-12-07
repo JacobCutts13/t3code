@@ -3,7 +3,7 @@ import {
   type ProjectNestedRepo,
   isValidNestedRepoName,
 } from "@t3tools/contracts";
-import { msg, Plural, T, useGT, useMessages, Var } from "gt-react";
+import { msg, Plural, T, useGT, useMessages, Var, type Msg } from "gt-react";
 import { XIcon } from "lucide-react";
 import { useState } from "react";
 import { Button } from "../ui/button";
@@ -27,7 +27,7 @@ export function ProjectNestedReposSettings() {
   const [name, setName] = useState("");
   const [path, setPath] = useState("");
   const [base, setBase] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | Msg | null>(null);
   // As an environment default these would apply to every project, which is never what you want.
   if (scope.kind !== "project" && scope.kind !== "checkout") return null;
 
@@ -47,7 +47,7 @@ export function ProjectNestedReposSettings() {
     } else if (repos.some((repo) => repo.name.toLowerCase() === entry.name.toLowerCase())) {
       setError(msg("A repository with that folder name is already listed."));
     } else if (repos.length >= NESTED_REPO_MAX_COUNT) {
-      setError(msg("At most {count} repositories.", { count: NESTED_REPO_MAX_COUNT }));
+      setError(msg`At most ${{ count: NESTED_REPO_MAX_COUNT }} repositories.`);
     } else {
       setError(null);
       void save([...repos, entry]);
@@ -58,14 +58,12 @@ export function ProjectNestedReposSettings() {
   };
 
   return (
-    <SettingsSection id="project-repositories" title={gt("Repositories")}>
+    <SettingsSection id="project-repositories" title={gt`Repositories`}>
       <SettingsRow
         serverScoped
         settingKeys={["nestedRepos"]}
-        title={gt("Repositories")}
-        description={gt(
-          "Every new worktree thread also gets a worktree of each repository below, in its own folder inside the thread. Paths are clones on this machine.",
-        )}
+        title={gt`Repositories`}
+        description={gt`Every new worktree thread also gets a worktree of each repository below, in its own folder inside the thread. Paths are clones on this machine.`}
         control={
           <span className="text-xs text-muted-foreground">
             <T>
@@ -76,19 +74,16 @@ export function ProjectNestedReposSettings() {
                     <Var>{repos.length}</Var> repository
                   </>
                 }
-                other={
-                  <>
-                    <Var>{repos.length}</Var> repositories
-                  </>
-                }
-              />
+              >
+                <Var>{repos.length}</Var> repositories
+              </Plural>
             </T>
           </span>
         }
       >
         <div className="mt-2 pb-3.5">
           {repos.length > 0 ? (
-            <ul aria-label={gt("Repositories")} className="mb-3 flex flex-col gap-1.5">
+            <ul aria-label={gt`Repositories`} className="mb-3 flex flex-col gap-1.5">
               {repos.map((repo) => (
                 <li
                   key={repo.name}
@@ -104,7 +99,7 @@ export function ProjectNestedReposSettings() {
                     size="icon-xs"
                     variant="ghost-muted"
                     disabled={!canWriteSettings}
-                    aria-label={gt("Remove {name}", { name: repo.name })}
+                    aria-label={gt`Remove ${{ name: repo.name }}`}
                     onClick={() => void save(repos.filter((entry) => entry.name !== repo.name))}
                   >
                     <XIcon />
@@ -116,8 +111,8 @@ export function ProjectNestedReposSettings() {
           <div className="flex flex-wrap items-start gap-1.5">
             <Input
               value={name}
-              placeholder={gt("Folder name")}
-              aria-label={gt("Repository folder name")}
+              placeholder={gt`Folder name`}
+              aria-label={gt`Repository folder name`}
               className="w-36"
               disabled={!canWriteSettings}
               onChange={(event) => setName(event.target.value)}
@@ -125,15 +120,15 @@ export function ProjectNestedReposSettings() {
             <Input
               value={path}
               placeholder="~/dev/my-repo"
-              aria-label={gt("Repository path")}
+              aria-label={gt`Repository path`}
               className="min-w-48 flex-1"
               disabled={!canWriteSettings}
               onChange={(event) => setPath(event.target.value)}
             />
             <Input
               value={base}
-              placeholder={gt("default branch")}
-              aria-label={gt("Repository base branch")}
+              placeholder={gt`default branch`}
+              aria-label={gt`Repository base branch`}
               className="w-36"
               disabled={!canWriteSettings}
               onChange={(event) => setBase(event.target.value)}

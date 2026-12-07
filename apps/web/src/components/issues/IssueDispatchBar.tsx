@@ -86,12 +86,11 @@ export function IssueDispatchBar({
           <SelectTrigger
             size="sm"
             className="min-w-0"
-            aria-label={gt("Project", { $context: "noun, project selection" })}
+            aria-label={gt({ context: "noun, project selection" })`Project`}
           >
             <SelectValue>
               {(value: string | null) =>
-                projects.find((candidate) => candidate.id === value)?.title ??
-                gt("Choose a project")
+                projects.find((candidate) => candidate.id === value)?.title ?? gt`Choose a project`
               }
             </SelectValue>
           </SelectTrigger>
@@ -123,7 +122,7 @@ export function IssueDispatchBar({
               params={buildThreadRouteParams(scopeThreadRef(environmentId, existingThreadId))}
             />
           }
-          title={gt("A thread is already working on this issue")}
+          title={gt`A thread is already working on this issue`}
         >
           <T context="status of an issue assigned to an agent">Dispatched</T>
         </Badge>
@@ -131,12 +130,12 @@ export function IssueDispatchBar({
       <Button
         type="button"
         size="icon"
-        aria-label={gt("Dispatch agent", { $context: "verb, start an agent on an issue" })}
+        aria-label={gt({ context: "verb, start an agent on an issue" })`Dispatch agent`}
         disabled={dispatching || project === undefined}
         title={
           project === undefined
-            ? gt("Choose a project to dispatch into")
-            : gt("Start an agent on this issue")
+            ? gt`Choose a project to dispatch into`
+            : gt`Start an agent on this issue`
         }
         onClick={() => void start()}
       >

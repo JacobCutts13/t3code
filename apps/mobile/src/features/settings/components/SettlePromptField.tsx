@@ -35,7 +35,7 @@ export function SettlePromptField(props: {
       </Text>
       <AppTextInput
         key={props.value}
-        accessibilityLabel={gt("Prompt to run on settle")}
+        accessibilityLabel={gt`Prompt to run on settle`}
         defaultValue={props.value ?? ""}
         onChangeText={(text) => {
           draft.current = { text, over: props.value };
@@ -43,8 +43,8 @@ export function SettlePromptField(props: {
         onEndEditing={() => save()}
         placeholder={
           props.value === null
-            ? gt("Mixed. Enter a prompt for all selected targets.")
-            : gt("Summarise what changed and update the project notes.")
+            ? gt`Mixed. Enter a prompt for all selected targets.`
+            : gt`Summarise what changed and update the project notes.`
         }
         editable={!props.disabled}
         multiline
