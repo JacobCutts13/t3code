@@ -6,7 +6,6 @@
   "246f4ced8ab2303e": "Fetch base branch",
   "3086508951da85a5": "Check out files",
   "fcf990eb937638a9": "Init submodules",
-  "204e1655f016b74d": "Add repo worktrees",
   "42b05b340a956216": "Run setup script",
   "aeeabf2cdf4cabc9": "Start agent",
   "c3190af064a382a4": "Stopped by user",
@@ -2782,7 +2781,6 @@
   "d3136d981487784d": "Your DNS or firewall may be blocking T3 Connect. Try another network, such as a different Wi-Fi or mobile data.",
   "6fe2a1d2cdd2b639": "It may be overloaded, asleep, or off the network.",
   "94bf1f38fc8b649e": [["host"], " did not confirm the message within 60 seconds."],
-  "b0bce34374cdcc49": ["Update ", ["host"], " to fork threads."],
   "43f8b64a91308514": "Git URL",
   "6e7f53f8debf9323": "URL",
   "ea08b989910e23f7": "Enter the full owner/repository name.",
@@ -3169,8 +3167,6 @@
       }
     ]
   ],
-  "30fc3525878ffa68": "All teams",
-  "41dfed288eece177": ["All ", ["scopes"]],
   "12ebc88b678d7a97": "Issues cannot be browsed for this host yet.",
   "bee6095ec0820dd2": "Not connected. Add your personal API key to list its issues.",
   "6c9e9697e0097edd": "Not connected. Add your API token to list its issues.",
@@ -3618,8 +3614,6 @@
       }
     ]
   ],
-  "715c4712f01d286e": "Side chats can't be forked",
-  "9540d2fdd1143c11": "Available after a completed turn",
   "7ac271fd763812bc": "Queued message",
   "45fefda8ed839d5d": "Could not synchronize the thread.",
   "da591440b6b0d949": "Could not load earlier activity.",
@@ -6259,7 +6253,6 @@
     ]
   ],
   "e45dcf348dd8213e": "This connection cannot change threads.",
-  "4cf9f622f256004d": "Workspace folder missing",
   "4a57287a5c4bd4c6": "Preparing machine",
   "0d6d366bbbfd7ebe": "Rewinding conversation",
   "5fe8a6634a3529f6": "Sending feedback",
@@ -6295,7 +6288,6 @@
   "ea32f6cc2405afb2": "Browse a folder on disk",
   "feb51d2aa0bc4416": "New project",
   "cf93d7faa23297bd": "Start a new Git repository from a name",
-  "76201200cf25abe6": "Pick one or several repositories on this machine",
   "51ad61d5f3c5a30e": [["source"], " repository"],
   "50202720d8a9c7b6": "Clone from a remote URL",
   "65c0e1f3e7dcdb5e": ["Clone ", ["source"], " ", ["hint"]],
@@ -6312,8 +6304,6 @@
   "571ffaa4bc0b1432": "New thread without a project",
   "9a9813c9ac981d18": "Triage an issue",
   "e11e974339bb75ad": "An agent investigates a T3 Code problem and helps file an issue",
-  "144a27fc69e58ebd": ["Keep this ", ["product"], " awake"],
-  "9619088d1a2b8cb5": ["Let this ", ["product"], " sleep"],
   "f6386ab1adfc0f0a": "Find in current thread",
   "0a11016604287688": "Find on page in browser",
   "1e4799a24780496c": "Copy prompt link",
@@ -6323,7 +6313,6 @@
   "a9d175e987c826db": "Link pull request to thread",
   "521642b9445bb6f1": "Show linked items",
   "ee6c5844f9bfa854": "Share with guest",
-  "c6e9ad8bc6eb72a4": "Fork thread",
   "2d3d7b18b952105e": "Restart agent session",
   "9f8126ae246984b2": "Agent session will restart",
   "d9bbb9ad8b910a4f": "Your next message restarts the agent. This conversation is kept.",
@@ -6344,12 +6333,10 @@
   "7bb1f03cc97c271a": "Failed to add project",
   "26e917e1e9996511": "Windows-style paths are only supported on Windows.",
   "2f2d2f8df1924538": "Relative paths require an active project.",
+  "d147f1131d17866e": "Failed to unarchive project",
   "e4bcec8832791e02": "Failed to open project",
   "2ec3448d40aa5a90": "Cannot add project",
   "5082405bb2a3d920": "This connection cannot add projects.",
-  "fcd156036dc2d6e9": "Could not change the workspace.",
-  "a4c53bf5d0a7ed47": "Project folder updated",
-  "89b07083f1587c13": "Thread workspace updated",
   "e6aeb62f76f62ea7": "Repository name incomplete",
   "981cff7e9d5799b3": "Repository lookup failed",
   "24f2dbfdf9fed41a": "Clone unavailable",
@@ -6362,8 +6349,6 @@
   "ad9786acbc987855": "Create private repository",
   "6e384a750c45e36f": ["Create private repository on ", ["host"]],
   "8fba2e6a4e322633": ["Your ", ["host"], " account"],
-  "e7bd97e7e42f893c": "Choose a workspace folder",
-  "39db243430e8a76e": "Use folder",
   "afeb64b247fd2852": "Create & Clone",
   "5af4328e261126f1": "Clone",
   "81afb4e119ef782b": "Create & Add",
@@ -6374,7 +6359,6 @@
   "e830dd7964291ac8": "Update the server to enable it.",
   "e42d269c5e4530d6": "Unable to run command",
   "e0e454ea066773e1": "An unexpected error occurred.",
-  "58dcadb35e8e5fce": "Choose a folder on the thread's machine.",
   "cf90179b9f9ca510": "Could not add WSL project",
   "8d2f1c8737f1706f": "Start the matching WSL backend, then choose the folder again.",
   "8d74df14454ea6d5": "Choose a folder in the environment the repository is cloned into.",
@@ -6382,7 +6366,6 @@
   "50438f6f8c6a1bfd": "Create",
   "034129c5fe38c1ab": ["Create (", ["shortcut"], ")"],
   "b3c32a92bdd14224": [["action"], " (Enter)"],
-  "3d7f0127e2fee356": "Saving…",
   "3de978c3bdd21ee5": "Cloning",
   "a43f59dc4c63b58f": "Toggle",
   "31b2ff2fd55d999b": "Select",
@@ -6474,32 +6457,6 @@
   "72291148e8383f9f": "Could not approve the device",
   "1b724aa461039271": "Deny",
   "2d761e289538592f": "Could not deny the device",
-  "000911665fdb0498": "Search repositories",
-  "442f0b28549f1847": "Search repositories…",
-  "2ccc25027e4514d4": "Create project from repositories",
-  "05025c6ff0322c66": "Selected",
-  "3bfb60e70a436a55": "Repos",
-  "f77f96288bff35f1": "Looking for repositories…",
-  "74612f29140bd882": "Could not read your repositories folder.",
-  "4b9569eebadda91e": [
-    "No git repositories found in ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    "."
-  ],
-  "14a7f0c2c44e0c83": "No other repositories match.",
-  "031d9bdae1628c2f": "No repositories match.",
-  "831dc75421758cf6": "Pick one repository, or several to work across them.",
-  "1452dd944452ae16": [
-    "Opens ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "ca8291e195a9d40d": "Save",
   "e1406cb6c1428090": "Choose a valid date and time in the future.",
   "578d93cf12c118e9": "Enter a positive duration.",
   "a7e9f255bcf28417": "Schedule type",
@@ -7644,6 +7601,22 @@
   "1f5e04895bb5ed00": ["Thread, ", ["title"]],
   "06bdcfa05cbfd906": "Choose a thread",
   "113f80410a1d881b": "Search threads or projects...",
+  "06a8cac168bb5f7d": [
+    "No active threads on ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ". Threads on other environments can't be linked here."
+  ],
+  "250b26e22ab65d29": [
+    "No matching active threads on ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ". Threads on other environments can't be linked here."
+  ],
   "2f664754d005d9a7": "No active threads found.",
   "6095e59daf8ac2d6": "Linked",
   "957f597e50409e51": "Thread completed",
@@ -8122,16 +8095,6 @@
   "235efc13ab0959f1": ["Open ", ["kind"], " ", ["label"], ": ", ["title"]],
   "d8b012879dd4aea8": ["Image attachment, ", ["name"], ", ", ["size"]],
   "c8cd74c7315ff2e9": ["Unavailable context, ", ["label"]],
-  "1db45f9d7860d9d5": ["Up to ", ["count"], " repositories can share a project."],
-  "2b74e59e055af582": [
-    ["name"],
-    " can't be combined with other repositories: its folder name has characters that aren't allowed."
-  ],
-  "5e5eb9b3d6bbf80c": [
-    "A repository named ",
-    ["name"],
-    " is already selected; both would use the same folder."
-  ],
   "37f1cbba3275d771": "This install is using the correct architecture.",
   "0a9ab095e055f9f1": "This Mac has Apple Silicon, but T3 Code is still running the Intel build under Rosetta. Download the available update to switch to the native Apple Silicon build.",
   "f7fa423b8e364a86": "This Mac has Apple Silicon, but T3 Code is still running the Intel build under Rosetta. Restart to install the downloaded Apple Silicon build.",
@@ -8154,8 +8117,6 @@
     " releases. Review the update track in Settings to finish the switch."
   ],
   "da7dbb06eb0521bc": "Up to date",
-  "1d45e88138b4a837": "Update ready to download",
-  "f44a122983fb1952": "Update ready to install",
   "3ac5c5f3a546423a": [
     "Install update ",
     ["version"],
@@ -8242,7 +8203,6 @@
   "3c857a9759c68dc6": "Regenerating…",
   "a63790d180d14271": "Regenerate title",
   "9d28d58651b90271": "Mark unread",
-  "37217296b2d03faf": "Move to project…",
   "73b1134b02efda15": "Continue on another machine…",
   "c3f232dde5df8094": "Show all projects",
   "67e4f470a455ad23": ["Filter by ", ["project"]],
@@ -8462,40 +8422,15 @@
   "609cb65aa4b24ee9": "Failed to copy text to the clipboard.",
   "a2e88c6000ce259f": "Clipboard API is unavailable while reading text.",
   "29e03bbf849d87e3": "Failed to read text from the clipboard.",
-  "60a19648bc890c90": "This connection cannot change settings, which a multi-repository project needs.",
-  "0d6e856d1fabda98": "Could not create the project",
-  "1fecf16f4341842e": "Project created without its repositories",
-  "9c12197402bddd2c": [
-    ["error"],
-    " Add them in Settings → Projects → Repositories. The project is in ",
-    ["path"],
-    "."
-  ],
-  "faccc68f2b645483": "Could not start the agent",
-  "4b7d3771fc1bc584": "Could not read the project's branches",
-  "acac010e5d8cce01": "Cannot dispatch",
-  "5de23f576b4a9d5f": [["project"], " is not a git repository."],
-  "5f8fd1a79d003bb4": [["project"], " has no default, ", ["main"], " or ", ["master"], " branch."],
-  "70d45e35d638f811": "No model is available.",
-  "9aa04a205b7cd6cc": "The agent started, but the issue is not linked to it",
-  "96007d11df0de9e2": "Could not dispatch the issue",
-  "2b8259693c7fb440": ["Could not move ", ["issue"], " to ", ["state"]],
-  "c6c5d905641a5125": ["Moved ", ["issue"], " to ", ["state"]],
-  "56bf0205cc59eb58": "This connection cannot check out pull requests or start threads.",
-  "fd61e2982f8603af": "Cannot start the review",
-  "5eb7fb3548c292ef": "Could not check out the pull request",
-  "39c6990c179b9aca": "The review started, but the pull request is not linked to it",
-  "2b28f45376f05f99": "Could not start the review",
-  "9c6f5ea8d239c0b5": "The fork was created, but its thread data did not reach this client. Reconnect and try opening it from the sidebar.",
   "d0615e8d78797816": ["Could not create the ", ["label"], " repository"],
   "5c159f439485e134": [["error"], " Use Publish Repository in the Git menu to try again."],
   "2b0b172fde910204": ["Published to ", ["label"]],
+  "0d6e856d1fabda98": "Could not create the project",
   "e1670cb909e66935": ["Created ", ["name"]],
   "d13cfe60eca8e859": ["Created ", ["name"], " without a first commit"],
   "9415847bb6dca558": [["error"], " The project is in ", ["path"], "."],
   "6d9a543832f6486a": [["error"], " It will appear in the sidebar once this client catches up."],
   "d2c9a067a5175e4c": "T3 Code could not add the project.",
-  "d147f1131d17866e": "Failed to unarchive project",
   "fb68ae7ea4686b5e": "Connect the selected environment and try again.",
   "12c17fc60b42a941": ["Connect ", ["environment"], " and try again."],
   "03a98c96b3759e56": [["title"], " on the current environment"],
@@ -8812,8 +8747,6 @@
   "8911e168161fd65e": "Desktop WSL state is unavailable.",
   "540fd44cfe628730": "Failed to load WSL state.",
   "857a246a038cdef7": "The project did not appear in the desktop app.",
-  "9c4a336e968c31d6": "Could not change keep awake",
-  "426f04ca23467c41": [["command"], " failed."],
   "408c27891222a45e": [["organization"], " turned off product usage data."],
   "004b2b37fbbf025e": ["Managed by ", ["organization"], "."],
   "32fc030f2962f0cf": "Connect to this server to check releases.",
@@ -9410,13 +9343,6 @@
   "4c363d865e9f082e": "Choose a project",
   "348af08b0abfeedd": "Add a project",
   "1bbfd30a652f7e0f": "or start without a project",
-  "a3c990578482123c": [
-    "Fork of ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
   "f003a9f95602d5f5": [
     {
       "i": 1,
@@ -10507,20 +10433,6 @@
   ],
   "92347683e33e9f02": "Forward to this machine, for any app here",
   "3c7763243445b28d": "Stop server",
-  "98221e86b713e652": "Checking…",
-  "82bae19370780d87": "Check again",
-  "16a8dea865f34121": "Destination project",
-  "0ee67c40e79362f8": "Workspace folder missing",
-  "32cfc1bf9dd250a7": "Change project folder",
-  "23e7449cfd05fb45": "Choose folder",
-  "9f7c800f44d9f94c": "Continue without project",
-  "8c9cb890056dbc1b": "Move thread to project",
-  "2df76011417604dd": "This thread will continue in an empty folder. Its conversation stays here.",
-  "9ed416604a3e6a5f": "The conversation stays with the thread. Files stay in their current folder.",
-  "6837963e9a802a65": "Current folder",
-  "cf13d3cec58613fb": "No project",
-  "7ac4455553fe632a": "Continue",
-  "dbdefddd97dbdbac": "Move thread",
   "2eb5dc55455e0d27": "(empty response)",
   "afe99176d9110617": "Fork from this response",
   "11fc20f20336b19a": "Reply to this response",
@@ -10813,7 +10725,6 @@
   "a3edb5a4f8bb2dce": "Dismiss voice input error",
   "991e292dfcee7568": ["Dismiss (", ["shortcut"], ")"],
   "670c758e070f7814": "Couldn’t list microphones. The system default still works.",
-  "f6d97f9b7f3d8ace": "Selected microphone (Unavailable)",
   "2d305326dda2e5da": "System default",
   "0dc5834118cf4447": "Set up voice input",
   "578735bb1c0efe74": "Voice input is ready",
@@ -10846,8 +10757,6 @@
   "98ed8f506364a87f": "Loading transcription models…",
   "a4e595301b3341ed": "Microphone",
   "81c5624fe6591187": "System default",
-  "c0324e108c6974ad": "Selected microphone (Unavailable)",
-  "0b52e7b44f85c726": "That microphone is unplugged. Pick another one.",
   "afe1cc07ca4f38b9": "Retry loading models",
   "877cb42d60a049ac": "Cancel download",
   "664e063ad59d3538": "Voice settings",
@@ -11283,6 +11192,7 @@
   "994ab7ae7bbd56f2": "Interrupt the current turn before reverting checkpoints.",
   "6742616f8bdf1698": [["title"], " fork"],
   "fdf333d770d205eb": "Failed to fork this response.",
+  "9c6f5ea8d239c0b5": "The fork was created, but its thread data did not reach this client. Reconnect and try opening it from the sidebar.",
   "073385b60f0e5c2c": "Usage limits are unavailable for this provider",
   "4640f697bfdc6447": "approvals",
   "cba84391fe8c5d31": "input requests",
@@ -11447,6 +11357,7 @@
   "0ed43d49be8a8631": "Relay status unavailable",
   "2972f2817ea47c52": "Connecting…",
   "8ac7383058617d75": "Available",
+  "98221e86b713e652": "Checking…",
   "4e2581faaf504db5": "Checking relay status",
   "26f1c8878ff5e122": "Adding…",
   "b7839c9072cf0aa7": "Add route",
@@ -11557,6 +11468,7 @@
     ". T3 Code passes your response to the local SSH process and keeps it in memory to reuse for this host. T3 Code does not write it to disk."
   ],
   "1c26f62937f27d39": "SSH keys may replace a password, but your server can still require a verification code.",
+  "7ac4455553fe632a": "Continue",
   "542ef10ed251b050": "Fold command timed out.",
   "f3e4e502366e1243": "Could not change fold posture.",
   "0529864c1b04faee": "Android fold controls",
@@ -11678,11 +11590,13 @@
   "fe07417ad744e88c": "Agent access",
   "aef0117743a4cfda": "Enable device hub",
   "3e49cb6102c735e1": "Allow agents to control devices",
+  "3d7f0127e2fee356": "Saving…",
   "bb13948928f4ce11": "Installing…",
   "f2a8281b4b9a0ea7": "Installing device hub…",
   "6167b12a3a0fa3de": "Starting device hub…",
   "ddca2d2d63ab2f5e": "Updating device hub…",
   "c56f3a08b145b57d": "Device hub is ready.",
+  "82bae19370780d87": "Check again",
   "991c8c9cf2049469": "Installing agent tools…",
   "d29cec697cb73237": "Starting agent tools…",
   "ac676312546f0910": "Updating agent access…",
@@ -11814,7 +11728,7 @@
   "af7899e312a4e8a6": "Add a comment…",
   "2460963f1dc69e20": ["Comment on lines ", ["rangeLabel"]],
   "e0148ba13fb4142d": "Comment",
-  "40ef11933aa35e8e": "⌘/Ctrl Enter to send",
+  "be7ff035ead03fdb": [["shortcut"], " to send"],
   "fb7f161a96a63695": "Loading diff…",
   "b69b7d542a6b90d3": "Retry loading diff",
   "77b6eadd6d957a32": "Partial diff preview",
@@ -12110,6 +12024,7 @@
   "15c077af28a80771": "Cell values only. Charts, images, and formatting are not shown. Preview limited to 250,000 rows, 1,024 columns, and bounded cell text.",
   "05222a2449fdb67e": "Cell values only. Charts, images, and formatting are not shown.",
   "9fd5e1a67eef8abb": "Text and images. Layout and embedded objects may differ from the original.",
+  "a50be788ea7f39dd": "This sheet has values beyond the previewed columns.",
   "4e847c438e6e8535": "This sheet is empty.",
   "1b663256ff527feb": "Could not render this Office document.",
   "5cf1904d8d2547e8": "Could not load the Office viewer.",
@@ -12385,8 +12300,6 @@
   "309a68dc21af399d": "Anyone",
   "4dc86e84bb5ece63": "The people could not be read",
   "4103b6b8e0ff3f46": "More people exist than are listed here.",
-  "90affb45e8855742": ["Open on ", ["host"]],
-  "910bc16d9db7d26f": ["Open ", ["key"], " on ", ["host"]],
   "85da5e5141fa2893": "Could not unlink the issue",
   "8b025c5face1b204": "Could not link the issue",
   "6d96e652810e6b8d": "The server refused it.",
@@ -12414,7 +12327,6 @@
   "8da8a448c6efc2b2": "Mentioning me",
   "29d8b88c443dab1f": "Recently updated",
   "b09ad1ea73a1d76c": "Newest",
-  "56e1e86a30467ef5": "My projects",
   "ee07a37a7d4fa36f": "The next page failed.",
   "2efc3a752cd1f1d3": [
     [
@@ -12432,7 +12344,6 @@
   "e680f3baa388d993": "Search issues",
   "259ecde6f0782070": "Sort issues",
   "690ededdfdb226e2": "Sort",
-  "fa7aa05680def9cd": "Which repositories",
   "05853523f71247da": "Filter by tracker",
   "bae60e3f04d27020": "Refresh issues",
   "df23678c28c56593": "Every project is hidden",
@@ -12450,12 +12361,6 @@
   "c9cae7bac5f42342": "Load more",
   "54f59582f641cbaf": "Issues",
   "5e187b57c02408b8": "Issues Assigned to Me",
-  "90925a9fc5ceb163": "Project",
-  "cbddf46dcf089664": "A thread is already working on this issue",
-  "556d13ef238f5d03": "Dispatch agent",
-  "de7fae07e7b5761e": "Choose a project to dispatch into",
-  "0a35d672ae3a2ea3": "Start an agent on this issue",
-  "48b67132109c59ec": "Dispatched",
   "d10b9053652c352a": "App",
   "e97ae06dbdd1bb66": "Access",
   "11940688ec3a7047": "Connect",
@@ -13095,14 +13000,6 @@
   "a797a614624e676b": "Generated",
   "287c3a4af473530e": "Docs",
   "9ede48a932e48a47": "Total",
-  "946b41447ab2da01": [
-    "Open ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " repository"
-  ],
   "a4c17fd463f82866": "Could not link the pull request.",
   "074b2e6983bd5858": "Paste a pull request URL or enter 123 / #123.",
   "acd795adf745f820": "Use a pull request URL, 123, or #123.",
@@ -14171,15 +14068,6 @@
   "fa14a558fc13996b": "Review summary",
   "f0ca7f4a753eb8c2": "Review verdict",
   "befbccd4c77e201f": "Submit review",
-  "cd031e3a5e35439b": "Choose a project to review this pull request in",
-  "23b3d2c554e661dc": "Start a read-only review agent on this pull request",
-  "aa33f1bf18961089": "Review requested",
-  "47db1fcf14de6668": ["Open #", ["number"], " on ", ["host"]],
-  "9ccb5ed0feece929": "A review thread is already open for this pull request",
-  "4aa549a5d5d1abf0": "Start review",
-  "a9520f80d1d3df14": "Dispatched",
-  "4ef6e63f23d596d0": "Showing the most recently updated review requests.",
-  "d8755a58428606c2": "Review",
   "520831ba9e62761f": "This repository has more people with access than are listed here. Ask for the rest on the host.",
   "49c58ff64bf64d07": "This repository has more people with access than are listed here. Search to find them.",
   "15273266fbadf6cb": [
@@ -14933,8 +14821,10 @@
   "bcdbd67c1aa33eca": "Closed",
   "a47b852425d1385a": "Merged",
   "1b604ba15b1939c0": "Open on host",
+  "90affb45e8855742": ["Open on ", ["host"]],
   "3e8600bbd366d3b6": "Copy link",
   "6a3ad942ccef649c": "Could not copy the link",
+  "aa33f1bf18961089": "Review requested",
   "01ae2533bad86ff9": "Authored",
   "37305383d6d62f7a": "Others",
   "7b11edc242a29002": "Reviewing",
@@ -15088,8 +14978,43 @@
   "461ee89588d5a7df": "Match whole word",
   "d4e4b2126eba7df0": "Use regular expression",
   "fdf7427f8ae3ab9f": ["Search in ", ["project"]],
-  "a2a27acd6d1908e1": [["results"], "+ results in ", ["files"], " files"],
-  "bf85cd584645f3df": [["results"], " results in ", ["files"], " files"],
+  "b22081731a91c44d": [
+    ["results"],
+    "+ results in ",
+    ["files"],
+    " ",
+    [
+      "fileCount",
+      "plural",
+      {
+        "one": "file",
+        "other": "files"
+      }
+    ]
+  ],
+  "3a11ba8042e776cd": [
+    ["results"],
+    " ",
+    [
+      "resultCount",
+      "plural",
+      {
+        "one": "result",
+        "other": "results"
+      }
+    ],
+    " in ",
+    ["files"],
+    " ",
+    [
+      "fileCount",
+      "plural",
+      {
+        "one": "file",
+        "other": "files"
+      }
+    ]
+  ],
   "3f7cc599f76d9a2b": "Checking file access…",
   "1dba319be363366f": "No results found.",
   "c1e21a2592faaa88": "Type to search across your project.",
@@ -16110,10 +16035,6 @@
   "2a0148ea9068a814": "HTTPS port",
   "7f4f2ba57d3d1c76": "Enter a port from 1 to 65535.",
   "82af9c66caf2f40c": "HTTPS endpoint",
-  "78bcc36aeea19443": "Run locally",
-  "74e71146f16bc6b4": "Cloud environment",
-  "3d1534af0c53ff07": "Cursor threads in this project start a Cursor Cloud agent from the pushed branch and open a pull request.",
-  "2ad0f8366bd00f79": "Choose a project above to run its Cursor threads in a Cursor Cloud environment.",
   "7925ae502ce5cf55": "value",
   "ed9c8f4da4edf8e3": "Choice value",
   "05464c1206795a4e": "Choice label",
@@ -17368,44 +17289,6 @@
   "cd2acbace965052d": "One or two letters or numbers.",
   "fc10b8da35c8560e": "Or paste any emoji",
   "4051af9bdf152942": "Save icon",
-  "9a38e77a6bd0298e": "Use letters, numbers, dots, dashes or underscores for the folder name.",
-  "b0b347df5e097872": "Enter the path of the repository's clone.",
-  "f6497b3f8dd5ae53": "A repository with that folder name is already listed.",
-  "a8cca6b05109fbbc": ["At most ", ["count"], " repositories."],
-  "19714753ef623b21": "Every new worktree thread also gets a worktree of each repository below, in its own folder inside the thread. Paths are clones on this machine.",
-  "d5c8fa1b5d3127db": "Folder name",
-  "60be42d8f0db837c": "Repository folder name",
-  "a06e6b0eea4ff3a1": "Repository path",
-  "2b28d7e660954b52": "default branch",
-  "8b7c56209fd38041": "Repository base branch",
-  "86208b40a5e96c1e": {
-    "t": "Plural",
-    "i": 1,
-    "d": {
-      "b": {
-        "one": {
-          "t": "C2",
-          "i": 2,
-          "c": [
-            {
-              "i": 3,
-              "v": "v"
-            },
-            " repository"
-          ]
-        },
-        "other": [
-          {
-            "i": 2,
-            "v": "v"
-          },
-          " repositories"
-        ]
-      },
-      "t": "p"
-    }
-  },
-  "587ea3963f450915": "Add",
   "b752d257b98e76e8": "Git repository",
   "bf3283f05a785a2d": "Folder",
   "e9e59cea46148bff": "Missing",
@@ -17862,6 +17745,8 @@
   "5316e9d9a5da0eb9": [["value"], "s"],
   "0c53d0b57b217d4b": [["value"], "m"],
   "23fe7d8dce85d3f8": [["value"], "h"],
+  "2c50aed59a4f08c7": [["value"], "m"],
+  "7fd6e543b3d475d1": [["value"], "h"],
   "f0d5a188e60dd51a": "Sampling on demand",
   "b0e5817c14c6f615": ["Sampling every ", ["ms"], " ms"],
   "bc3ae76f5d649085": [
@@ -18450,7 +18335,6 @@
   "75824e151ce4baeb": "Prompt font",
   "116978c1acb7c03c": "Code font",
   "4cd47a014ad813a1": "Terminal font",
-  "00a02d9f361fedee": "Font smoothing",
   "0379c50b189c248a": "Browser viewport",
   "16e9aabb21d65288": "Browser zoom",
   "f8117eec5bb99dd1": "Browser appearance",
@@ -18527,7 +18411,6 @@
   "d5110e041bd41b25": "Snooze options",
   "ce4c1599719b5fd0": "Word wrap",
   "50ae4184e50fc9f0": "Composer context",
-  "5b0e2687bc15a535": "Sidebar thread rows",
   "7ab7e47220db2448": "Default diff file state",
   "705185649eb930eb": "Diff whitespace changes",
   "462923364881e9ec": "Open pull requests and changes panels proactively",
@@ -20070,10 +19953,6 @@
     },
     " on"
   ],
-  "dc502d8d3fc3db86": "Sent to the agent when a finished thread settles. Leave empty to disable. Runs an extra turn before cleanup.",
-  "03ca385860f8b598": "Reset prompt to run on settle",
-  "d227331f4ccd8ec3": "Prompt to run on settle",
-  "8ca3b9506eabe222": "Summarise what changed and update the project notes.",
   "101fae6e491fcc9e": "Appended to the prompt for new and regenerated thread titles.",
   "c8d5543577ecec87": "Reset thread title instructions to default",
   "4a1a459e284d0d3e": "Keep titles to a few words. Lead with the main subject.",
@@ -20092,6 +19971,7 @@
   "5d3d77350b09e739": "Terminal font size",
   "c5523964c6410c74": "Use thinner grayscale text smoothing instead of the macOS default.",
   "72459557623bb3a4": "Reset font smoothing to default",
+  "00a02d9f361fedee": "Font smoothing",
   "59fc7da969abeb76": "Wrap long lines in code blocks, diffs, and file previews by default.",
   "2f235e2cee4e0fa0": "Reset word wrapping to default",
   "dd67785d7253cec3": "Wrap code, diffs, and file previews by default",
@@ -20194,6 +20074,13 @@
   "5c46bffea2df776d": "Selected GPU",
   "41672160686ac197": "Unload model",
   "df473787d3255703": "Release the model’s memory on the environment after it sits idle.",
+  "64b7380f4187297c": "The speech engine is busy.",
+  "0f9626425493a0bf": "No speech model is loaded.",
+  "2dcf064bdd98aea1": "Model memory status is unavailable.",
+  "7a04546cd84a02fd": "The model reloads the next time you transcribe.",
+  "dc6f407ba5e69d41": "Model memory",
+  "eeb001ea5e6cefc8": "Could not unload the model",
+  "adbdddea9a7ee3ec": "Unload now",
   "8b1eae2b2d097c84": "Could not change when the model unloads",
   "4c322a734555389a": "Smallest",
   "7093490e3e3d7f13": "Most accurate",
@@ -20471,6 +20358,7 @@
   "a85e5014889a9732": "wide full width column layout messages composer monitor",
   "43641551d79f7e37": "wide full width inline page render chart dashboard artifact centered",
   "817c75fd131771b6": "customize show hide panel card environment editor scripts branch pull request git changes servers automations lineage usage limits 5 hour weekly quota tokens context window",
+  "5b0e2687bc15a535": "Sidebar thread rows",
   "b5c67211f1634ede": "customize layout sidebar thread row card line branch worktree environment machine project pull request issues terminals agents hide move",
   "a9c3ac6e1ee4a822": "reasoning effort thinking bars graph word label level composer",
   "d588ba32a73e7116": "latex tex katex equations formulas markdown",
@@ -20521,7 +20409,6 @@
   "4ee4305040332225": "test voice speech model transcription recognition",
   "6038bf222888a552": "sidebar inactivity days no activity automatically",
   "94f4f71d712505e4": "claude context compaction idle cache tokens usage summary resume",
-  "1f5b0c313811b4e8": "prompt instructions message skill settle cleanup",
   "3792d438dd71b999": "pull request merge closed automatically sidebar",
   "6481013eafb34fdb": "pull request inactivity auto-settle merge close sidebar",
   "f1c5283ef348ebb4": "thread timeout activity sidebar",
@@ -20771,71 +20658,6 @@
   "4845d80ee1fe19a3": "Until it clears",
   "8ecce321b138f497": "For 1 hour",
   "ade891d044b9530c": "Until tomorrow",
-  "b7d3ca1892dbb25c": [
-    "Keeping this ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " awake. Click to let it sleep."
-  ],
-  "a00c2ca8bcf2e5b8": [
-    "Keep this ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " awake"
-  ],
-  "a4542b71e66d9c74": ["Could not restart ", ["product"]],
-  "0466af68c0bd29b6": "Restart failed.",
-  "610548cd83974f9a": "New code pulled · Restart",
-  "e2ca7c0bbd920d9c": "No threads are running.",
-  "66ff4dbed381f815": {
-    "t": "Plural",
-    "i": 1,
-    "d": {
-      "b": {
-        "one": {
-          "t": "C2",
-          "i": 2,
-          "c": [
-            "This running thread will be interrupted. ",
-            {
-              "i": 3,
-              "v": "v"
-            },
-            " tries to resume it after the restart."
-          ]
-        },
-        "other": [
-          "These ",
-          {
-            "i": 2,
-            "v": "v"
-          },
-          " running threads will be interrupted. ",
-          {
-            "i": 3,
-            "v": "v"
-          },
-          " ",
-          "tries to resume them after the restart."
-        ]
-      },
-      "t": "p"
-    }
-  },
-  "30572e3fe05b6ce1": [
-    "Restart ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " to apply pulled code?"
-  ],
-  "b588530db06f58ad": "Later",
-  "4c0fe26a3113568e": "Restart now",
   "7737f15cc36390b8": ", needs you",
   "47b0ec14afc8d78e": ", failed",
   "d65c42826207b5ea": ", done",
@@ -21090,18 +20912,6 @@
     ]
   ],
   "14eb31f3eb6dda11": "Update",
-  "c8bac68c57d8335f": [
-    "Servers to",
-    " ",
-    {
-      "t": "span",
-      "i": 1,
-      "c": {
-        "i": 2,
-        "v": "v"
-      }
-    }
-  ],
   "3d9a2f6b9c114039": "Providers",
   "f4baf8deafbb227d": "Skipped",
   "f938bb483eb3d189": "restarts last",
@@ -21723,13 +21533,7 @@
   "8e97cf734b4463e7": "Create",
   "2ec0d5108fd6cebe": "No workflows yet. Make the first file here, or ask an agent to write one in that folder.",
   "5601350626e8cfe9": "Does not load",
-  "eea8f9ab48458d90": "Open beside the run",
-  "fde4e843d123ffe2": "Close tab",
-  "4d5b104acfa26dae": "Open as a full thread",
   "e9fa2a9e07bc739a": "Open on its own page",
-  "8d190462c2dd9550": "Close the pane",
-  "cfb5a6c51e948b3f": "This link does not say which run this is from.",
-  "c39d3d15fe08b066": "This run no longer lists it.",
   "115c69de3202f664": "Open",
   "a7cada74ffde72c4": [
     [
@@ -21929,24 +21733,13 @@
     " needs a reason."
   ],
   "7f9ba1635ae9dda1": "Workflow runs",
-  "695341c69ea20097": "Needs you",
-  "e26f7c696cf86423": "Running",
-  "f50d5677e8133490": "All",
   "faddd2cd3785f761": "Nothing waits on you.",
-  "d7f98b25055ea418": "Nothing is running.",
-  "bda714d03cbf0785": "No runs yet.",
-  "e9afc8b777d5ad22": "This run is not here",
   "4ac409f8bf70ce6e": "Other",
-  "f299f44b785e5853": "Workflow run",
   "7d6347e616f3d1dd": "Could not load workflow runs",
   "fe37795066feca8e": "No workflow runs yet",
-  "dad7e61158a4075a": "Which runs",
   "7a14fd27fb7d2023": "Workflow",
-  "a6db5719ad269d1a": ["All ", ["count"], " workflows"],
-  "6502b0bb43939849": "Kind of question",
   "543a3951db444a35": "All kinds",
   "cbffef669b8d6c8f": "Has not run yet.",
-  "343254bd9478dcea": "No questions of this kind wait on you.",
   "63b544ca065ab8d5": "Hide skipped",
   "8ee0c7ef7b01eb58": ["Show ", ["count"], " skipped"],
   "cae5c3205c01d062": [
@@ -21959,15 +21752,6 @@
     "The last version that did keeps running."
   ],
   "ed8ce6ebc73dc12d": "Open the file",
-  "145e1f7503ba3b2c": [
-    "This environment has no run with that link.",
-    " ",
-    {
-      "t": "button",
-      "i": 1,
-      "c": "Back to the runs"
-    }
-  ],
   "2400254d362de84d": "Loading workflow runs…",
   "783e616cb0476c17": [
     "A workflow ties agents, code, schedules and questions to you into one run that survives restarts. Write one under",
@@ -21987,17 +21771,13 @@
   ],
   "5d8d278ff828102d": "All workflows",
   "3b0f1659172107e4": "All kinds",
-  "9dfd96ff959515b2": "Agent",
-  "994e0d1af89fc587": [["step"], " · transcript"],
   "16f1a3f1b6ae2035": "This thread is no longer there.",
   "4963c6955bddfb92": "Loading the thread…",
   "11dd359b78813cb2": "Workflows breadcrumb",
   "6dee991a67aeabcf": "Environment",
-  "aef880ea5764d8c4": "Select a run first",
   "97c2f81dfd3f97c7": "Workflows are off",
   "6b3d4937bd201f1a": "No environment connected",
   "1f4cbbe2dbf718ea": "Connect an environment to see its workflow runs.",
-  "f88774b9dfd9adb3": "Beside the run",
   "2d6107cb78382d08": "Workflows",
   "16f7df687349b399": "Definitions",
   "f0a212aadfe1257b": "Loading the editor…",
@@ -22174,5 +21954,402 @@
   "8a7fde7c3ead39fc": "Review guide ready",
   "6d7f7e9d1c304fbf": "Review guide failed",
   "3c0251c48f1b09b1": "Open guide",
-  "f105ebba00bd4f07": "Could not start a review guide"
+  "f105ebba00bd4f07": "Could not start a review guide",
+  "4cf9f622f256004d": "Workspace folder missing",
+  "fcd156036dc2d6e9": "Could not change the workspace.",
+  "a4c53bf5d0a7ed47": "Project folder updated",
+  "89b07083f1587c13": "Thread workspace updated",
+  "e7bd97e7e42f893c": "Choose a workspace folder",
+  "39db243430e8a76e": "Use folder",
+  "58dcadb35e8e5fce": "Choose a folder on the thread's machine.",
+  "37217296b2d03faf": "Move to project…",
+  "16a8dea865f34121": "Destination project",
+  "0ee67c40e79362f8": "Workspace folder missing",
+  "32cfc1bf9dd250a7": "Change project folder",
+  "23e7449cfd05fb45": "Choose folder",
+  "9f7c800f44d9f94c": "Continue without project",
+  "8c9cb890056dbc1b": "Move thread to project",
+  "2df76011417604dd": "This thread will continue in an empty folder. Its conversation stays here.",
+  "9ed416604a3e6a5f": "The conversation stays with the thread. Files stay in their current folder.",
+  "6837963e9a802a65": "Current folder",
+  "cf13d3cec58613fb": "No project",
+  "dbdefddd97dbdbac": "Move thread",
+  "1d45e88138b4a837": "Update ready to download",
+  "f44a122983fb1952": "Update ready to install",
+  "c8bac68c57d8335f": [
+    "Servers to",
+    " ",
+    {
+      "t": "span",
+      "i": 1,
+      "c": {
+        "i": 2,
+        "v": "v"
+      }
+    }
+  ],
+  "ce02217e83bceb77": "This disk image is damaged.",
+  "e18015e452847023": "Previews support disk images with an HFS+ volume.",
+  "9e9790c111ff47b6": "This disk image uses APFS, which cannot be previewed yet.",
+  "77d412cf9a4857cc": "This disk image is encrypted.",
+  "08ec49219b8af68b": "Listing this disk image needs more than 128 MB of data.",
+  "4759a926847895e6": "This disk image contains more than 100,000 entries.",
+  "329513aa4f6f5551": "This disk image uses a compression format that cannot be previewed. Zlib and ADC images are supported.",
+  "9f09c8b236bb151d": "This file is stored compressed and cannot be previewed.",
+  "7782481f5c90d8ae": "Questions waiting on you",
+  "929542200fbf35bf": "Filter",
+  "6ab17ee6d574224b": "Filter runs",
+  "d3f471b112c784d1": "Filter questions",
+  "1f234f546c8cb9d5": "All workflows",
+  "1678039af0cea7ea": "Kind of question",
+  "a38e1ea592180dcf": "Order",
+  "ac0aa5d12ede894b": "Loading workflow runs",
+  "3c5913885f50099a": "No run matches the filter.",
+  "42db5ac20ca78625": "No question matches the filter.",
+  "9df234c85ea4dd13": "Runs",
+  "cf89c8609f7d9be1": "Questions",
+  "ddb4eff81475fcdd": "Closed elsewhere",
+  "6e273cbecdaed47a": [["count"], " waiting on you"],
+  "eea200a1bede92b3": [["count"], " waiting"],
+  "417e75621733422e": [["count"], " answered"],
+  "db71c0643c33a4eb": "The picked run",
+  "1a0156884c000be7": "The picked question",
+  "e9a2106deb26d981": "Back to the list",
+  "f12c220132c148da": "Reason (r). Goes with whichever answer you pick.",
+  "df319c2f329d9589": "The run",
+  "43940245d18474c4": "Open on the web",
+  "5b2d286c615193ef": "Linked item",
+  "3b1102df77761fb7": "Nothing here waits on you.",
+  "6abe01667275d0ab": "Queue clear.",
+  "98c3e3f0f7430d74": [["count"], " answered in this session. "],
+  "ca238566fb4e2e4a": "Keyboard shortcuts",
+  "4af0894e3bf41cce": "Loading the run…",
+  "33f61ceb98a7f91d": "Oldest first",
+  "fafb84c35e1cd95d": "Newest first",
+  "7934a79b6cf5cf3e": "Back to the list",
+  "5609160185fd6322": [
+    "asked",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "92b3fd4692be3196": "This question was closed somewhere else, so nothing here can answer it. Press J for the next one.",
+  "4533c2667c3e567d": [
+    "Answered ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ". The run goes on without you."
+  ],
+  "77073122a060f708": [
+    "Sending ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "…"
+  ],
+  "04d149d37bd64a45": [
+    "Not answered: ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ". Nothing changed; try again."
+  ],
+  "0dba2de5d251a13e": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " needs a reason. Write it, then press"
+  ],
+  "6e6338dff630da85": [
+    "Answer ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "? Press"
+  ],
+  "5dcc608130058a91": "You can read this question but not answer it here.",
+  "5a67b54b4d3b5e88": "Pick with a number, then confirm with Enter, or click a choice.",
+  "2c88228dcf68136f": "Click a choice, or press Esc and pick with a number.",
+  "a0853e7a9b995cd3": "Back to decision",
+  "1513a15edb785f58": "Back to run",
+  "a9daa49a2cea608e": "Back to question",
+  "b46c8cabe10d10dc": "What the run did",
+  "6bc7d41e095831d3": "Show all",
+  "fab2b840662befd1": "back to the decision",
+  "10adc9b6e0f77f91": "back to the run",
+  "63b70a451c08e1aa": "back to the list",
+  "0bfd940ca0057c26": "scroll",
+  "4150fabf1c2ab1e0": "its controls",
+  "80c048a9aa342fd6": "move",
+  "ad54b42fb39e5444": "move between controls",
+  "88e1a60a5763ae49": "press",
+  "6ae2c21c8ce9a9be": "pick a choice",
+  "ed21071d64e5b294": "confirm",
+  "de36e8073b449873": "cancel",
+  "de83551dc1d3e27f": "open linked item",
+  "0f2d3267c005ee86": "reason",
+  "e5f0a740f34abf81": "open run",
+  "b64bad46b0393fcc": "read the run",
+  "8779da9f65deb1b4": "filter",
+  "baafd874834e2074": "Go to decision",
+  "5b89593fcd070edf": "may be stalled",
+  "1cc2901cea59419c": "How to show workflows",
+  "5a91caa9e89d9378": "Definitions",
+  "bf25ea7a59cfa33d": "Needs you",
+  "ff20ebd6cbe36638": "All runs",
+  "cfb5a6c51e948b3f": "This link does not say which run this is from.",
+  "c39d3d15fe08b066": "This run no longer lists it.",
+  "e9afc8b777d5ad22": "This run is not here",
+  "145e1f7503ba3b2c": [
+    "This environment has no run with that link.",
+    " ",
+    {
+      "t": "button",
+      "i": 1,
+      "c": "Back to the runs"
+    }
+  ],
+  "53df0600313b6fc3": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " run"],
+        "other": [["count"], " runs"]
+      }
+    ]
+  ],
+  "032890dd9de2a6a3": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " more waits outside this filter."],
+        "other": [["count"], " more wait outside this filter."]
+      }
+    ]
+  ],
+  "204e1655f016b74d": "Add repo worktrees",
+  "b0bce34374cdcc49": ["Update ", ["host"], " to fork threads."],
+  "30fc3525878ffa68": "All teams",
+  "41dfed288eece177": ["All ", ["scopes"]],
+  "715c4712f01d286e": "Side chats can't be forked",
+  "9540d2fdd1143c11": "Available after a completed turn",
+  "76201200cf25abe6": "Pick one or several repositories on this machine",
+  "144a27fc69e58ebd": ["Keep this ", ["product"], " awake"],
+  "9619088d1a2b8cb5": ["Let this ", ["product"], " sleep"],
+  "c6e9ad8bc6eb72a4": "Fork thread",
+  "000911665fdb0498": "Search repositories",
+  "442f0b28549f1847": "Search repositories…",
+  "2ccc25027e4514d4": "Create project from repositories",
+  "05025c6ff0322c66": "Selected",
+  "3bfb60e70a436a55": "Repos",
+  "f77f96288bff35f1": "Looking for repositories…",
+  "74612f29140bd882": "Could not read your repositories folder.",
+  "4b9569eebadda91e": [
+    "No git repositories found in ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "."
+  ],
+  "14a7f0c2c44e0c83": "No other repositories match.",
+  "031d9bdae1628c2f": "No repositories match.",
+  "831dc75421758cf6": "Pick one repository, or several to work across them.",
+  "1452dd944452ae16": [
+    "Opens ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "ca8291e195a9d40d": "Save",
+  "1db45f9d7860d9d5": ["Up to ", ["count"], " repositories can share a project."],
+  "2b74e59e055af582": [
+    ["name"],
+    " can't be combined with other repositories: its folder name has characters that aren't allowed."
+  ],
+  "5e5eb9b3d6bbf80c": [
+    "A repository named ",
+    ["name"],
+    " is already selected; both would use the same folder."
+  ],
+  "60a19648bc890c90": "This connection cannot change settings, which a multi-repository project needs.",
+  "1fecf16f4341842e": "Project created without its repositories",
+  "9c12197402bddd2c": [
+    ["error"],
+    " Add them in Settings → Projects → Repositories. The project is in ",
+    ["path"],
+    "."
+  ],
+  "faccc68f2b645483": "Could not start the agent",
+  "4b7d3771fc1bc584": "Could not read the project's branches",
+  "acac010e5d8cce01": "Cannot dispatch",
+  "5de23f576b4a9d5f": [["project"], " is not a git repository."],
+  "5f8fd1a79d003bb4": [["project"], " has no default, ", ["main"], " or ", ["master"], " branch."],
+  "70d45e35d638f811": "No model is available.",
+  "9aa04a205b7cd6cc": "The agent started, but the issue is not linked to it",
+  "96007d11df0de9e2": "Could not dispatch the issue",
+  "2b8259693c7fb440": ["Could not move ", ["issue"], " to ", ["state"]],
+  "c6c5d905641a5125": ["Moved ", ["issue"], " to ", ["state"]],
+  "56bf0205cc59eb58": "This connection cannot check out pull requests or start threads.",
+  "fd61e2982f8603af": "Cannot start the review",
+  "5eb7fb3548c292ef": "Could not check out the pull request",
+  "39c6990c179b9aca": "The review started, but the pull request is not linked to it",
+  "2b28f45376f05f99": "Could not start the review",
+  "9c4a336e968c31d6": "Could not change keep awake",
+  "426f04ca23467c41": [["command"], " failed."],
+  "a3c990578482123c": [
+    "Fork of ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "910bc16d9db7d26f": ["Open ", ["key"], " on ", ["host"]],
+  "56e1e86a30467ef5": "My projects",
+  "fa7aa05680def9cd": "Which repositories",
+  "90925a9fc5ceb163": "Project",
+  "cbddf46dcf089664": "A thread is already working on this issue",
+  "556d13ef238f5d03": "Dispatch agent",
+  "de7fae07e7b5761e": "Choose a project to dispatch into",
+  "0a35d672ae3a2ea3": "Start an agent on this issue",
+  "48b67132109c59ec": "Dispatched",
+  "946b41447ab2da01": [
+    "Open ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " repository"
+  ],
+  "cd031e3a5e35439b": "Choose a project to review this pull request in",
+  "23b3d2c554e661dc": "Start a read-only review agent on this pull request",
+  "47db1fcf14de6668": ["Open #", ["number"], " on ", ["host"]],
+  "9ccb5ed0feece929": "A review thread is already open for this pull request",
+  "4aa549a5d5d1abf0": "Start review",
+  "a9520f80d1d3df14": "Dispatched",
+  "4ef6e63f23d596d0": "Showing the most recently updated review requests.",
+  "d8755a58428606c2": "Review",
+  "78bcc36aeea19443": "Run locally",
+  "74e71146f16bc6b4": "Cloud environment",
+  "3d1534af0c53ff07": "Cursor threads in this project start a Cursor Cloud agent from the pushed branch and open a pull request.",
+  "2ad0f8366bd00f79": "Choose a project above to run its Cursor threads in a Cursor Cloud environment.",
+  "9a38e77a6bd0298e": "Use letters, numbers, dots, dashes or underscores for the folder name.",
+  "b0b347df5e097872": "Enter the path of the repository's clone.",
+  "f6497b3f8dd5ae53": "A repository with that folder name is already listed.",
+  "a8cca6b05109fbbc": ["At most ", ["count"], " repositories."],
+  "19714753ef623b21": "Every new worktree thread also gets a worktree of each repository below, in its own folder inside the thread. Paths are clones on this machine.",
+  "d5c8fa1b5d3127db": "Folder name",
+  "60be42d8f0db837c": "Repository folder name",
+  "a06e6b0eea4ff3a1": "Repository path",
+  "2b28d7e660954b52": "default branch",
+  "8b7c56209fd38041": "Repository base branch",
+  "86208b40a5e96c1e": {
+    "t": "Plural",
+    "i": 1,
+    "d": {
+      "b": {
+        "one": {
+          "t": "C2",
+          "i": 2,
+          "c": [
+            {
+              "i": 3,
+              "v": "v"
+            },
+            " repository"
+          ]
+        },
+        "other": [
+          {
+            "i": 2,
+            "v": "v"
+          },
+          " repositories"
+        ]
+      },
+      "t": "p"
+    }
+  },
+  "587ea3963f450915": "Add",
+  "dc502d8d3fc3db86": "Sent to the agent when a finished thread settles. Leave empty to disable. Runs an extra turn before cleanup.",
+  "03ca385860f8b598": "Reset prompt to run on settle",
+  "d227331f4ccd8ec3": "Prompt to run on settle",
+  "8ca3b9506eabe222": "Summarise what changed and update the project notes.",
+  "1f5b0c313811b4e8": "prompt instructions message skill settle cleanup",
+  "b7d3ca1892dbb25c": [
+    "Keeping this ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " awake. Click to let it sleep."
+  ],
+  "a00c2ca8bcf2e5b8": [
+    "Keep this ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " awake"
+  ],
+  "a4542b71e66d9c74": ["Could not restart ", ["product"]],
+  "0466af68c0bd29b6": "Restart failed.",
+  "610548cd83974f9a": "New code pulled · Restart",
+  "e2ca7c0bbd920d9c": "No threads are running.",
+  "66ff4dbed381f815": {
+    "t": "Plural",
+    "i": 1,
+    "d": {
+      "b": {
+        "one": {
+          "t": "C2",
+          "i": 2,
+          "c": [
+            "This running thread will be interrupted. ",
+            {
+              "i": 3,
+              "v": "v"
+            },
+            " tries to resume it after the restart."
+          ]
+        },
+        "other": [
+          "These ",
+          {
+            "i": 2,
+            "v": "v"
+          },
+          " running threads will be interrupted. ",
+          {
+            "i": 3,
+            "v": "v"
+          },
+          " ",
+          "tries to resume them after the restart."
+        ]
+      },
+      "t": "p"
+    }
+  },
+  "30572e3fe05b6ce1": [
+    "Restart ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " to apply pulled code?"
+  ],
+  "b588530db06f58ad": "Later",
+  "4c0fe26a3113568e": "Restart now"
 }
