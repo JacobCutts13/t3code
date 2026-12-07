@@ -1,6 +1,8 @@
 import type { SDKModel, SDKUser } from "@cursor/sdk";
 import { describe, expect, it } from "@effect/vitest";
+import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
+import * as Fiber from "effect/Fiber";
 import * as Exit from "effect/Exit";
 import * as Cause from "effect/Cause";
 import * as Layer from "effect/Layer";

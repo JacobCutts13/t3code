@@ -11,7 +11,6 @@ import {
   buildProviderEnvironmentOptions,
   buildProviderInstanceOverridePatch,
   cloudEnvironmentLabel,
-  providerInstanceFieldsDropped,
   resolveRemoteOperateAccess,
   sortCloudEnvironmentsForProject,
   resolveSelectedProviderEnvironmentId,

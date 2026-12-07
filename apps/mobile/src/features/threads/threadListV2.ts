@@ -346,6 +346,18 @@ export function getThreadListV2OrderedSection(
   return getOrderedSection({ ...input, nestedThreads: true });
 }
 
+export interface ThreadListV2Item {
+  readonly thread: EnvironmentThreadShell;
+  readonly variant: ThreadListV2Variant;
+  readonly snoozed: boolean;
+  readonly pinned: boolean;
+  readonly wokeAt: string | null;
+  readonly isLast: boolean;
+  readonly depth?: number;
+  readonly childCount?: number;
+  readonly childrenCollapsed?: boolean;
+}
+
 export interface ThreadListV2Layout {
   readonly items: ThreadListV2Item[];
   readonly projectFolders?: ReadonlyArray<ThreadListV2ProjectFolder> | null;

@@ -15,6 +15,11 @@ import {
 
 const from = ProviderInstanceId.make("codex_personal");
 const to = ProviderInstanceId.make("claudeAgent");
+const item = {
+  runId: RunId.make("target"),
+  fromProviderInstanceIds: [from],
+  toProviderInstanceId: to,
+};
 const run = (
   id: string,
   ordinal: number,

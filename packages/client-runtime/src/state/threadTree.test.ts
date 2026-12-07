@@ -118,6 +118,15 @@ describe("sortThreadTreeRoots", () => {
       "quiet",
     ]);
   });
+
+  it("keeps the projected root once when a descendant ranks first", () => {
+    const root = row("root", { at: 1 });
+    const child = row("child", { parent: "root", at: 9 });
+    const projected = { ...root, at: 2 };
+    const tree = buildThreadTree([root, child]);
+
+    expect(sortThreadTreeRoots([projected], tree, byActivity)).toEqual([projected]);
+  });
 });
 
 describe("resolveThreadTreeRowRef", () => {

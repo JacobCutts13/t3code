@@ -343,7 +343,8 @@ export function getThreadListV2OrderedSection(input: {
     );
   });
   const pinned = input.section === "pinned";
-  const sort = pinned ? sortPinnedThreadsByOrderKey : sortActiveThreadsByOrderKey;
+  const sort = (rows: readonly EnvironmentThreadShell[]) =>
+    pinned ? sortPinnedThreadsByOrderKey(rows) : sortActiveThreadsByOrderKey(rows);
   const ordered =
     tree === null
       ? sort(threads)

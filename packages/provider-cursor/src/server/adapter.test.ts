@@ -35,6 +35,7 @@ import { vi } from "vite-plus/test";
 
 import { symlinksSupported } from "@t3tools/shared/testing/symlinks";
 import * as TestProviderHost from "@t3tools/provider-testing/TestProviderHost";
+import { makeProviderFailure } from "@t3tools/provider-core/server/failure";
 import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
 import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
 import * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
@@ -46,6 +47,7 @@ import {
   makeCursorAdapterV2,
 } from "./adapter.ts";
 import * as CursorAgentSdk from "./CursorAgentSdk.ts";
+import { tagCursorSdkError } from "./sdk.ts";
 import * as CursorSdk from "./CursorSdk.ts";
 import { cursorWorkspaceMcpServers } from "./workspaceMcpServers.ts";
 import { prepareCursorCloudRepositories } from "./cloudRepository.ts";
@@ -3304,8 +3306,11 @@ describe("CursorAdapterV2", () => {
                     ? Effect.fail(
                         new CursorAgentSdk.CursorAgentSdkRunnerError({
                           method: "run.start",
-                          cause: new ConfigurationError(
-                            "[validation_error] The SCM integration does not have access to repository acme/widgets.",
+                          cause: tagCursorSdkError(
+                            new Error(
+                              "[validation_error] The SCM integration does not have access to repository acme/widgets.",
+                            ),
+                            "ConfigurationError",
                           ),
                         }),
                       )
