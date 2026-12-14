@@ -2,6 +2,7 @@
 import * as NodeHttp from "node:http";
 
 import { Agent, type InteractionUpdate } from "@cursor/sdk";
+import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, it } from "@effect/vitest";
 import {
@@ -34,6 +35,18 @@ import * as Path from "effect/Path";
 import * as ChildProcess from "effect/process/ChildProcess";
 import { vi } from "vite-plus/test";
 
+import * as DateTime from "effect/DateTime";
+import * as Layer from "effect/Layer";
+import * as Stream from "effect/Stream";
+import { ProjectId } from "@t3tools/contracts";
+import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
+import * as TestProviderHost from "@t3tools/provider-testing/TestProviderHost";
+import {
+  cursorMcpServers,
+  cursorRuntimeAgentPolicy,
+  makeCursorAgentOptions,
+  makeCursorAdapterV2,
+} from "./adapter.ts";
 import { makeProviderFailure } from "@t3tools/provider-core/server/failure";
 import * as CursorAgentSdk from "./CursorAgentSdk.ts";
 import { tagCursorSdkError } from "./sdk.ts";
@@ -2063,7 +2076,12 @@ describe("CursorAdapterV2", () => {
     }).pipe(
       Effect.scoped,
       Effect.provide(
-        Layer.mergeAll(NodeServices.layer, IdAllocator.layer, McpProviderSessions.layer),
+        Layer.mergeAll(
+          NodeServices.layer,
+          NodeCrypto.layer,
+          IdAllocator.layer,
+          McpProviderSessions.layer,
+        ),
       ),
     ),
   );

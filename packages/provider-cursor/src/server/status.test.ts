@@ -194,9 +194,11 @@ describe("checkCursorProviderStatus", () => {
             Effect.succeed({
               user: {
                 apiKeyName: "test-key",
+                userEmail: "cursor@example.com",
                 createdAt: "2026-01-01T00:00:00.000Z",
               },
               models: [sdkParameterizedModel],
+              environments: [],
             }),
           ),
         ),

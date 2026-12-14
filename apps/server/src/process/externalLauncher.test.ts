@@ -1116,7 +1116,7 @@ it.effect.skipIf(windowsHost)(
         Effect.provideService(HostProcess.Platform, "linux"),
         Effect.provideService(Path.Path, withSystemBin(path, path.join(home, "system-bin"))),
       );
-      const found = Option.some({ command: local, baseArgs: ["ide"] as const });
+      const found = Option.some({ command: local, baseArgs: [] });
 
       assert.deepEqual(yield* resolve, found);
       assert.isFalse(yield* fs.exists(runs), "editor discovery ran the Cursor launcher");

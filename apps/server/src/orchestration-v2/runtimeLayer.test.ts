@@ -3889,7 +3889,7 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle", (it) => {
         assert.deepEqual(yield* archiveState(id), { archived: true, withParent: rootId });
       }
       assert.deepEqual(yield* archiveState(ownArchiveId), { archived: true, withParent: null });
-      assert.equal((yield* archiveState(sideChatId)).withParent, null);
+      assert.deepEqual(yield* archiveState(sideChatId), { archived: true, withParent: rootId });
       assert.deepEqual(yield* archiveState(nativeId), { archived: false, withParent: null });
 
       // Unarchiving a child alone clears its marker; the parent's unarchive still finds the rest.

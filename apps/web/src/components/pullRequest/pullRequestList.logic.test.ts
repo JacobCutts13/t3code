@@ -510,7 +510,7 @@ describe("the priority groups against a paginated feed", () => {
 
     const { listedPullRequestTabStatuses } = pullRequestGroups({
       known: [newest],
-      listedAbove: [],
+      listedAbove: new Set(),
       baseline: undefined,
       providers: [],
       viewers: VIEWERS,

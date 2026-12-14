@@ -1027,6 +1027,13 @@ describe("Working shelf (beta)", () => {
         expect(resolveSidebarDropTarget(open, "h1", "heading:H")).toMatchObject({ group: null });
         const target = resolveSidebarDropTarget(grouped, "heading:G", "heading:H")!;
         expect(target.activeOrder).toEqual(["h1", "g1", "g2", "a", "b", "c"]);
+        const withChild: readonly SidebarListItem[] = grouped.flatMap((item) =>
+          item.kind === "thread" && item.key === "g1"
+            ? [item, { ...item, key: "g1-child", nested: true, rootKey: item.key }]
+            : [item],
+        );
+        expect(resolveSidebarDropTarget(withChild, "heading:G", "heading:H")).toEqual(target);
+        expect(resolveSidebarDropTarget(withChild, "g1-child", "heading:H")).toBeNull();
         const assignments = planSidebarGroupMove({
           members: ["g1", "g2"],
           target,
