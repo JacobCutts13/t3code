@@ -49,6 +49,7 @@ import { useThreadRouteTarget } from "../hooks/useThreadRouteTarget";
 import { I18nProvider } from "../i18n/I18nProvider";
 import {
   readEnvironmentServerConfigLoaded,
+  readEnvironmentSupportsForkOnLaunch,
   readThreadShell,
   useDelegatedUnderParent,
   useProjects,
@@ -952,8 +953,17 @@ describe("sidebar thread menu on a phone", () => {
       projectId: activeProject.id,
       title: "Branch thread",
       branch: "feature/login",
+      latestRun: {
+        runId: RunId.make("run-fork-source"),
+        status: "completed",
+        requestedAt: "2026-06-20T00:00:00.000Z",
+        startedAt: "2026-06-20T00:00:01.000Z",
+        completedAt: "2026-06-20T00:00:02.000Z",
+        assistantMessageId: null,
+      },
     });
     const threadRef = { environmentId: activeProject.environmentId, threadId: thread.id };
+    vi.mocked(readEnvironmentSupportsForkOnLaunch).mockReturnValueOnce(true);
     const show = vi.fn().mockResolvedValue("fork");
     const openFork = vi.fn().mockResolvedValue(undefined);
     vi.mocked(useForkThread).mockReturnValue(openFork);
@@ -972,6 +982,12 @@ describe("sidebar thread menu on a phone", () => {
     await expect.element(screen.getByRole("button", { name: "Sheet open" })).toBeInTheDocument();
     await userEvent.click(screen.getByText("Branch thread").first(), { button: "right" });
     await vi.waitFor(() => expect(openFork).toHaveBeenCalledOnce());
+    expect(show.mock.calls[0]?.[0]).toContainEqual(
+      expect.objectContaining({ id: "fork", label: "Fork thread" }),
+    );
+    expect(
+      show.mock.calls[0]?.[0].find((item: { id: string }) => item.id === "fork")?.disabled,
+    ).not.toBe(true);
     expect(openFork).toHaveBeenCalledWith(expect.objectContaining({ id: thread.id }));
     await expect.element(screen.getByRole("button", { name: "Sheet closed" })).toBeInTheDocument();
   });

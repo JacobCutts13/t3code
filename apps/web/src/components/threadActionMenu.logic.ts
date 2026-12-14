@@ -478,6 +478,17 @@ export function buildSidebarThreadMenuItems(
             },
           ]
         : []),
+      ...(state.forkBlockedReason === undefined
+        ? []
+        : [
+            {
+              id: "fork" as const,
+              label: resolve(msg("Fork thread")),
+              ...(state.forkBlockedReason === null
+                ? {}
+                : { disabled: true, detail: state.forkBlockedReason }),
+            },
+          ]),
       ...submenuOrSingle(
         {
           id: "organize",
