@@ -2549,66 +2549,82 @@ export const layerWithOptions = (
         );
       });
 
-      /** An exclusive runtime configures MCP at open, so it reopens once nothing would be lost. */
-      const releaseForLinkedEnvironments = Effect.fn(
-        "ProviderSessionManager.releaseForLinkedEnvironments",
-      )(function* (entry: LiveSessionEntry) {
-        if (
-          entry.supportsMultipleProviderThreads ||
-          entry.runtime.canResumeAfterRestart === false ||
-          entry.openedWithLinkedEnvironments === undefined ||
-          entry.busyTurns.size > 0
-        ) {
-          return;
-        }
-        const linkedEnvironments = yield* readLinkedEnvironments;
-        if (
-          typeof linkedEnvironments !== "boolean" ||
-          linkedEnvironments === entry.openedWithLinkedEnvironments
-        ) {
-          return;
-        }
-        const providerSessionId = entry.runtime.providerSessionId;
-        // Any activity during these reads bumps the generation and keeps the runtime.
-        const generation = entry.idleGeneration;
-        const hasPendingWork =
-          entry.runtime.hasPendingBackgroundWork === undefined
-            ? false
-            : yield* entry.runtime.hasPendingBackgroundWork.pipe(
-                Effect.catchCause(() => Effect.succeed(true)),
-              );
-        if (hasPendingWork) return;
-        // Checked under the request permit so a runless request mid-persist is not cancelled.
-        const hasUnfinishedRecords = Effect.forEach(entry.attachedThreadIds, (threadId) =>
-          projectionStore.getThreadRecords(threadId, ["runtimeRequests", "providerThreads"], {
-            runtimeRequestStatuses: ["pending"],
-          }),
-        ).pipe(
-          Effect.map((projections) =>
-            projections.some(
-              (projection) =>
-                projection.runtimeRequests.some(
-                  (request) =>
-                    request.responseCapability.type === "live" &&
-                    request.responseCapability.providerSessionId === providerSessionId,
-                ) ||
-                projection.providerThreads.some(
-                  (providerThread) =>
-                    providerThread.providerSessionId === providerSessionId &&
-                    (providerThread.pendingBackgroundTasks ?? []).length > 0,
-                ),
+      const releaseStaleSession = Effect.fn("ProviderSessionManager.releaseStaleSession")(
+        function* (entry: LiveSessionEntry) {
+          if (entry.runtime.canResumeAfterRestart === false || entry.busyTurns.size > 0) return;
+
+          const reopenReason = entry.runtime.reopenReason;
+          let detail = reopenReason === undefined ? undefined : yield* reopenReason;
+          // A shared runtime updates MCP on individual threads without reopening the process.
+          if (
+            detail === undefined &&
+            !entry.supportsMultipleProviderThreads &&
+            entry.openedWithLinkedEnvironments !== undefined
+          ) {
+            const linkedEnvironments = yield* readLinkedEnvironments;
+            if (
+              typeof linkedEnvironments === "boolean" &&
+              linkedEnvironments !== entry.openedWithLinkedEnvironments
+            ) {
+              detail = "Linked environments changed; reopening the provider session.";
+            }
+          }
+          if (detail === undefined) return;
+
+          const providerSessionId = entry.runtime.providerSessionId;
+          // Any activity during these reads bumps the generation and keeps the runtime.
+          const generation = entry.idleGeneration;
+          const hasPendingWork =
+            entry.runtime.hasPendingBackgroundWork === undefined
+              ? false
+              : yield* entry.runtime.hasPendingBackgroundWork.pipe(
+                  Effect.catchCause(() => Effect.succeed(true)),
+                );
+          if (hasPendingWork) return;
+          // Checked under the request permit so a runless request mid-persist is not cancelled.
+          const hasUnfinishedRecords = Effect.forEach(entry.attachedThreadIds, (threadId) =>
+            projectionStore.getThreadRecords(threadId, ["runtimeRequests", "providerThreads"], {
+              runtimeRequestStatuses: ["pending"],
+            }),
+          ).pipe(
+            Effect.map((projections) =>
+              projections.some(
+                (projection) =>
+                  projection.runtimeRequests.some(
+                    (request) =>
+                      request.responseCapability.type === "live" &&
+                      request.responseCapability.providerSessionId === providerSessionId,
+                  ) ||
+                  projection.providerThreads.some(
+                    (providerThread) =>
+                      providerThread.providerSessionId === providerSessionId &&
+                      (providerThread.pendingBackgroundTasks ?? []).length > 0,
+                  ),
+              ),
             ),
-          ),
-          Effect.orElseSucceed(() => true),
-        );
-        yield* releaseEntry({
-          providerSessionId,
-          reason: "idle_timeout",
-          detail: "Linked environments changed; reopening the provider session.",
-          onlyIfIdleGeneration: generation,
-          keepIf: hasUnfinishedRecords,
-        }).pipe(logReleaseFailure(providerSessionId));
-      });
+            Effect.orElseSucceed(() => true),
+          );
+          yield* releaseEntry({
+            providerSessionId,
+            reason: "idle_timeout",
+            detail,
+            onlyIfIdleGeneration: generation,
+            keepIf: Effect.gen(function* () {
+              const current = (yield* Ref.get(sessions)).get(sessionKey(providerSessionId));
+              if (current?.runtime !== entry.runtime) return true;
+              if (yield* hasUnfinishedRecords) return true;
+              // Let normal idle release archive delegated children before closing the process.
+              return Option.isSome(
+                yield* Effect.findFirst(entry.idleThreadUnloads.values(), ({ threadId }) =>
+                  delegatedChildArchive(threadId).pipe(
+                    Effect.map((child) => child === "ready" || child === "awaiting_delivery"),
+                  ),
+                ),
+              );
+            }),
+          }).pipe(logReleaseFailure(providerSessionId));
+        },
+      );
 
       const observeActivity = (
         providerSessionId: ProviderSessionId,
@@ -3476,7 +3492,7 @@ export const layerWithOptions = (
               }
               const key = sessionKey(input.providerSessionId);
               const live = (yield* Ref.get(sessions)).get(key);
-              if (live !== undefined) yield* releaseForLinkedEnvironments(live);
+              if (live !== undefined) yield* releaseStaleSession(live);
               const existing = (yield* Ref.get(sessions)).get(key);
               const target = {
                 providerSessionId: input.providerSessionId,
