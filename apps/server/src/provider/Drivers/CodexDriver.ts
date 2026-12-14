@@ -258,6 +258,9 @@ export const CodexDriver: ProviderDriver<
         models: Effect.suspend(() => snapshot.getSnapshot).pipe(
           Effect.map((value) => value.models),
         ),
+        installedVersion: Effect.suspend(() => snapshot.getSnapshot).pipe(
+          Effect.map((value) => value.version),
+        ),
         compatibility: installation.compatibility,
       },
     ).pipe(

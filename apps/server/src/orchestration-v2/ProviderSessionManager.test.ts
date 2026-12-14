@@ -519,6 +519,7 @@ const makeProviderAdapter = Effect.fnUntraced(function* (
       readonly providerSessionId: ProviderSessionId;
       readonly initialProviderItemIdentityVersion?: 2;
     }) => Effect.Effect<void>;
+    readonly reopenReason?: Effect.Effect<string | undefined>;
     readonly hasPendingBackgroundWork?: Effect.Effect<boolean>;
     readonly hasPendingBackgroundWorkForThread?: Effect.Effect<boolean>;
     readonly backgroundTasksEndWithProcess?: boolean;
@@ -643,6 +644,7 @@ const makeProviderAdapter = Effect.fnUntraced(function* (
           ...(options.backgroundTasksEndWithProcess === false
             ? {}
             : { backgroundTasksEndWithProcess: true as const }),
+          ...(options.reopenReason === undefined ? {} : { reopenReason: options.reopenReason }),
           ...(options.hasPendingBackgroundWork === undefined
             ? {}
             : { hasPendingBackgroundWork: options.hasPendingBackgroundWork }),
@@ -721,6 +723,7 @@ function layerTest(input: {
     readonly armed: Ref.Ref<boolean>;
     readonly paused: Deferred.Deferred<void>;
   };
+  readonly reopenReason?: Effect.Effect<string | undefined>;
   readonly hasPendingBackgroundWork?: Effect.Effect<boolean>;
   readonly hasPendingBackgroundWorkForThread?: Effect.Effect<boolean>;
   readonly backgroundTasksEndWithProcess?: boolean;
@@ -774,6 +777,7 @@ function layerTest(input: {
       ...(input.startupPhase === undefined ? {} : { startupPhase: input.startupPhase }),
       ...(input.mcpConfigs === undefined ? {} : { mcpConfigs: input.mcpConfigs }),
       ...(input.beforeOpen === undefined ? {} : { beforeOpen: input.beforeOpen }),
+      ...(input.reopenReason === undefined ? {} : { reopenReason: input.reopenReason }),
       ...(input.hasPendingBackgroundWork === undefined
         ? {}
         : { hasPendingBackgroundWork: input.hasPendingBackgroundWork }),
@@ -6654,6 +6658,117 @@ it.effect(
         ),
       );
     }),
+);
+
+it.effect("reopens a stale shared runtime once its background work finishes", () =>
+  Effect.gen(function* () {
+    const state = yield* Ref.make(emptyState);
+    const installedVersion = yield* Ref.make("0.169.0");
+    const runningVersion = yield* Ref.make("0.169.0");
+    const hasPendingBackgroundWork = yield* Ref.make(false);
+
+    yield* Effect.gen(function* () {
+      const manager = yield* ProviderSessionManager.ProviderSessionManagerV2;
+      const eventSink = yield* EventSink.EventSinkV2;
+      const projectionStore = yield* ProjectionStore.ProjectionStoreV2;
+      const idAllocator = yield* IdAllocator.IdAllocatorV2;
+      const threadId = ThreadId.make("thread-provider-runtime-upgraded");
+      const providerSessionId = yield* idAllocator.allocate.providerSession({
+        providerInstanceId: modelSelection.instanceId,
+        threadId,
+      });
+      const now = yield* DateTime.now;
+      const providerThread = makeProviderThread({ idAllocator, threadId, providerSessionId, now });
+      yield* eventSink.write({
+        events: [
+          yield* makeThreadCreatedEvent({ idAllocator, threadId, now }),
+          {
+            id: yield* idAllocator.allocate.event({ threadId }),
+            type: "provider-thread.updated",
+            threadId,
+            driver: CODEX_DRIVER,
+            occurredAt: now,
+            payload: providerThread,
+          },
+        ],
+      });
+
+      const open = manager.open({ threadId, providerSessionId, modelSelection, runtimePolicy });
+      const original = yield* open;
+      const runId = idAllocator.derive.run({ threadId, ordinal: 1 });
+      yield* original.startTurn({
+        appThread: (yield* projectionStore.getThreadProjection(threadId)).thread,
+        threadId,
+        runId,
+        runOrdinal: 1,
+        providerTurnOrdinal: 1,
+        attemptId: idAllocator.derive.runAttempt({ runId, attemptOrdinal: 1 }),
+        rootNodeId: idAllocator.derive.rootNode({ runId }),
+        providerThread,
+        message: {
+          createdBy: "user",
+          creationSource: "web",
+          messageId: yield* idAllocator.allocate.message({ threadId, ordinal: 1 }),
+          text: "turn",
+          attachments: [],
+        },
+        modelSelection,
+        runtimePolicy,
+      });
+
+      yield* Ref.set(installedVersion, "0.177.4");
+      assert.strictEqual(yield* open, original);
+
+      yield* Ref.set(hasPendingBackgroundWork, true);
+      const subscription = yield* original.subscribeEvents!;
+      yield* Queue.offer((yield* Ref.get(state)).eventQueues.get(String(providerSessionId))!, {
+        type: "turn.terminal",
+        driver: CODEX_DRIVER,
+        providerThreadId: providerThread.id,
+        providerTurnId: idAllocator.derive.providerTurn({
+          driver: CODEX_DRIVER,
+          nativeTurnId: "native-turn-before-upgrade",
+        }),
+        runOrdinal: 1,
+        status: "completed",
+        failure: null,
+        threadDisposition: "reusable",
+      });
+      yield* subscription.events.pipe(Stream.runHead);
+      assert.strictEqual(yield* open, original);
+
+      yield* Ref.set(hasPendingBackgroundWork, false);
+      const replacement = yield* open;
+      assert.notStrictEqual(replacement, original);
+      assert.strictEqual(yield* open, replacement);
+      assert.equal((yield* Ref.get(state)).closeCount, 1);
+      const resumed = yield* replacement.resumeThread({
+        providerThread,
+        threadId,
+        modelSelection,
+        runtimePolicy,
+      });
+      assert.deepEqual(resumed.nativeThreadRef, providerThread.nativeThreadRef);
+    }).pipe(
+      Effect.provide(
+        layerTest({
+          state,
+          idleTimeoutMs: 60_000,
+          hasPendingBackgroundWork: Ref.get(hasPendingBackgroundWork),
+          startTurn: Effect.void,
+          beforeOpen: () =>
+            Ref.get(installedVersion).pipe(
+              Effect.flatMap((version) => Ref.set(runningVersion, version)),
+            ),
+          reopenReason: Effect.zipWith(
+            Ref.get(runningVersion),
+            Ref.get(installedVersion),
+            (running, installed) => (running === installed ? undefined : "Codex CLI was upgraded."),
+          ),
+        }),
+      ),
+    );
+  }),
 );
 
 it.effect.each(["missing", "file"] as const)(
