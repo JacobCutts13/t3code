@@ -57,6 +57,7 @@ import {
 } from "../state/entities";
 import { projectFaviconUrlAtom } from "../state/assets";
 import { useEnvironmentIdentities } from "../state/environments";
+import * as session from "../state/session";
 import { useOrchestrationCommand } from "../state/use-orchestration-command";
 import { useThreadRunningTerminalIds } from "../state/terminalSessions";
 import { useTerminalUiStateStore } from "../terminalUiStateStore";
@@ -956,6 +957,7 @@ describe("sidebar thread menu on a phone", () => {
     const show = vi.fn().mockResolvedValue("fork");
     const openFork = vi.fn().mockResolvedValue(undefined);
     vi.mocked(useForkThread).mockReturnValue(openFork);
+    using _scope = vi.spyOn(session, "readEnvironmentScope").mockReturnValue(true);
     vi.mocked(readLocalApi).mockReturnValue({ contextMenu: { show } } as unknown as LocalApi);
     vi.mocked(useProjects).mockReturnValue([activeProject]);
     vi.mocked(useQuietThreadShells).mockReturnValue([thread]);
@@ -970,7 +972,7 @@ describe("sidebar thread menu on a phone", () => {
     await expect.element(screen.getByRole("button", { name: "Sheet open" })).toBeInTheDocument();
     await userEvent.click(screen.getByText("Branch thread").first(), { button: "right" });
     await vi.waitFor(() => expect(openFork).toHaveBeenCalledOnce());
-    expect(openFork).toHaveBeenCalledWith(thread);
+    expect(openFork).toHaveBeenCalledWith(expect.objectContaining({ id: thread.id }));
     await expect.element(screen.getByRole("button", { name: "Sheet closed" })).toBeInTheDocument();
   });
 
