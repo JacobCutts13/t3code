@@ -302,14 +302,17 @@ export function partitionThreadList<T extends PartitionableThread>(
     threads: readonly T[],
     sort: (group: readonly T[]) => readonly T[],
     keepsOwnPlace?: (root: T) => boolean,
+    oldestFirst = true,
   ) =>
     adjacentGroupMembers(
       tree === undefined ? sort(threads) : sortThreadTreeRoots(threads, tree, sort, keepsOwnPlace),
+      oldestFirst,
     );
   const pinnedThreads = sortRoots(
     pinned,
     sortPinnedThreadsByOrderKey,
     (root) => root.pinOrderKey != null,
+    false,
   );
   const activeThreads = input.sortActiveBySend
     ? sortRoots(active, sortWorkingThreadsBySend)
@@ -323,10 +326,12 @@ export function partitionThreadList<T extends PartitionableThread>(
           (root) => root.activeOrderKey != null,
         );
   const workingThreads = sortRoots(working, sortWorkingThreadsBySend);
-  const snoozedThreads = adjacentGroupMembers(sortSnoozedThreads(snoozed));
+  const snoozedByWake = sortSnoozedThreads(snoozed);
+  const snoozedThreads = adjacentGroupMembers(snoozedByWake, true);
   const settledThreads = (input.sortSettled ?? sortSettledThreads)(settled);
+  // Read before grouping: listing groups first can put a later wake on the first row.
   const nextSnoozeWakeAt =
-    snoozedThreads.find((thread) => thread.snoozedUntil != null)?.snoozedUntil ?? null;
+    snoozedByWake.find((thread) => thread.snoozedUntil != null)?.snoozedUntil ?? null;
 
   return {
     visibleThreads,
@@ -488,7 +493,7 @@ export function searchThreadList<
   threads: readonly T[],
   query: string,
   contentMatchKeys: ReadonlySet<string> = EMPTY_KEYS,
-  // @effect-diagnostics-next-line globalDate:off -- Search recency uses wall-clock time outside an Effect runtime.
+  // oxlint-disable-next-line effecttsgo/global-date -- Search recency uses wall-clock time outside an Effect runtime.
   now = Date.now(),
   searchOptions?: ThreadListSearchOptions<T>,
 ): { readonly titleMatches: T[]; readonly contentMatches: T[] } {
