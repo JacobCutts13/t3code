@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off -- Build config runs outside any Effect runtime; it only spawns the live supervisor.
+// oxlint-disable-next-line effecttsgo/node-builtin-import -- Build config runs outside any Effect runtime; it only spawns the live supervisor.
 import * as NodeChildProcess from "node:child_process";
 
 import "vite-plus/test/config";

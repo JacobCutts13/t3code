@@ -3383,6 +3383,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
             void setThreadGroups(ungrouped([thread]));
             return;
           case "fork":
+            if (isMobile) setOpenMobile(false);
             await forkThread(thread);
             return;
           case "popout":

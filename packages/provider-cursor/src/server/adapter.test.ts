@@ -2076,11 +2076,8 @@ describe("CursorAdapterV2", () => {
     }).pipe(
       Effect.scoped,
       Effect.provide(
-        Layer.mergeAll(
-          NodeServices.layer,
-          NodeCrypto.layer,
-          IdAllocator.layer.pipe(Layer.provide(NodeCrypto.layer)),
-          McpProviderSessions.layer,
+        Layer.mergeAll(NodeServices.layer, IdAllocator.layer, McpProviderSessions.layer).pipe(
+          Layer.provideMerge(NodeCrypto.layer),
         ),
       ),
     ),
