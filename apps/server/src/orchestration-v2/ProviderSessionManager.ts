@@ -2553,7 +2553,8 @@ export const layerWithOptions = (
         function* (entry: LiveSessionEntry) {
           if (entry.runtime.canResumeAfterRestart === false || entry.busyTurns.size > 0) return;
 
-          let detail = yield* entry.runtime.reopenReason ?? Effect.void;
+          const reopenReason = entry.runtime.reopenReason;
+          let detail = reopenReason === undefined ? undefined : yield* reopenReason;
           // A shared runtime updates MCP on individual threads without reopening the process.
           if (
             detail === undefined &&
