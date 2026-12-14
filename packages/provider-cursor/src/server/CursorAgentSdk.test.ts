@@ -7,6 +7,9 @@ import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Exit from "effect/Exit";
+import * as Fiber from "effect/Fiber";
+import * as TestClock from "effect/testing/TestClock";
+import * as Cause from "effect/Cause";
 import { vi } from "vite-plus/test";
 
 import * as ProviderEventLoggers from "@t3tools/provider-core/server/ProviderEventLoggers";
@@ -329,6 +332,67 @@ describe("CursorAgentSdkRunner", () => {
           cwd: process.cwd(),
         },
       ]);
+    }).pipe(Effect.provide(layerTest)),
+  );
+
+  it.effect("waits for a busy cloud agent instead of failing the send", () =>
+    Effect.gen(function* () {
+      cursorSdkMock.runOperations.length = 0;
+      const startSend = cursorSdkMock.send.getMockImplementation()!;
+      const busy = async () => {
+        cursorSdkMock.runOperations.push("run.start");
+        throw new Error("[agent_busy] Agent already has an active run");
+      };
+      cursorSdkMock.send.mockImplementationOnce(busy).mockImplementationOnce(busy);
+
+      const runner = yield* CursorAgentSdk.CursorAgentSdkRunner;
+      const session = yield* runner.open({
+        operation: "create",
+        options: { cloud: { repos: [] } },
+        threadId: ThreadId.make("thread-cursor-agent-sdk-cloud-busy"),
+        providerSessionId: ProviderSessionId.make("provider-session-cursor-agent-sdk-cloud-busy"),
+      });
+      const send = yield* Effect.forkChild(session.send({ message: "follow up" }));
+      yield* TestClock.adjust("10 seconds");
+      const run = yield* Fiber.join(send);
+      yield* run.wait;
+
+      assert.deepStrictEqual(cursorSdkMock.runOperations, ["run.start", "run.start", "run.start"]);
+      cursorSdkMock.send.mockImplementation(startSend);
+    }).pipe(Effect.provide(layerTest)),
+  );
+
+  it.effect("reports the SDK's startup phases only to the send that is starting", () =>
+    Effect.gen(function* () {
+      const publish = (phase: string) =>
+        (Reflect.get(globalThis, Symbol.for("@cursor/sdk.startupPhase")) as Function)(phase);
+      const startSend = cursorSdkMock.send.getMockImplementation()!;
+      cursorSdkMock.send.mockImplementationOnce(async (message, options) => {
+        await Promise.resolve();
+        publish("plugins");
+        return startSend(message, options);
+      });
+      const phases: Array<string> = [];
+      const reported = yield* Deferred.make<void>();
+      const runner = yield* CursorAgentSdk.CursorAgentSdkRunner;
+      const session = yield* runner.open({
+        operation: "create",
+        options: {},
+        threadId: ThreadId.make("thread-cursor-agent-sdk-phase"),
+        providerSessionId: ProviderSessionId.make("provider-session-cursor-agent-sdk-phase"),
+      });
+      const run = yield* session.send({
+        message: "start",
+        onStartupPhase: (phase) =>
+          Effect.sync(() => phases.push(phase)).pipe(
+            Effect.andThen(Deferred.succeed(reported, undefined)),
+          ),
+      });
+      yield* Deferred.await(reported);
+      publish("mcp");
+      yield* run.wait;
+
+      assert.deepStrictEqual(phases, ["plugins"]);
     }).pipe(Effect.provide(layerTest)),
   );
 

@@ -22,6 +22,7 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Ref from "effect/Ref";
+import * as Schedule from "effect/Schedule";
 import * as Schema from "effect/Schema";
 import * as Semaphore from "effect/Semaphore";
 
@@ -393,7 +394,7 @@ function runnerError(cause: unknown, method: string): CursorAgentSdkRunnerError 
 }
 
 function isActiveRunConflict(cause: unknown): boolean {
-  return cause instanceof Error && /already has active run/i.test(cause.message);
+  return cause instanceof Error && /already has (?:an )?active run/i.test(cause.message);
 }
 
 export function isCursorCancellationError(cause: unknown): boolean {
@@ -859,7 +860,14 @@ export const makeCursorAgentSdkRunner = Effect.fn("makeCursorAgentSdkRunner")(fu
                     }, startSdkRun),
               catch: (cause) =>
                 runnerError(cause, sendInput.resume === true ? "run.resume" : "run.start"),
-            });
+            }).pipe(
+              // Cursor Cloud keeps an agent busy for a few minutes after its run finishes.
+              Effect.retry({
+                while: (error) => cloud && isActiveRunConflict(error.cause),
+                schedule: Schedule.spaced("5 seconds"),
+                times: 60,
+              }),
+            );
           const run = yield* startRun().pipe(
             Effect.catchIf(
               (error) =>
