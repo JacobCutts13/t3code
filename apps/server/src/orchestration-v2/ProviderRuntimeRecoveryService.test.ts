@@ -1,3 +1,4 @@
+import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import { assert, it, vi } from "@effect/vitest";
 import {
   MessageId,
@@ -94,7 +95,7 @@ it.effect("expires orphaned runtime requests before command readiness", () => {
         ["request_orphaned_question", "expired", "not_resumable"],
       ],
     );
-  }).pipe(Effect.provide(layer));
+  }).pipe(Effect.provide(layer), Effect.provide(NodeCrypto.layer));
 });
 
 it.effect("preserves async questions across startup and shutdown", () => {
@@ -145,7 +146,7 @@ it.effect("preserves async questions across startup and shutdown", () => {
     assert.equal((yield* recovery.reconcile("startup")).closedRequests, 0);
     assert.equal((yield* recovery.reconcile("startup")).closedRequests, 0);
     assert.isFalse(commitCommand.mock.calls.length > 0);
-  }).pipe(Effect.provide(layer));
+  }).pipe(Effect.provide(layer), Effect.provide(NodeCrypto.layer));
 });
 
 it.effect(
@@ -262,7 +263,7 @@ it.effect(
             event.payload.pendingBackgroundTasks?.length === 0,
         ),
       );
-    }).pipe(Effect.provide(layer));
+    }).pipe(Effect.provide(layer), Effect.provide(NodeCrypto.layer));
   },
 );
 
@@ -322,7 +323,7 @@ it.effect("cancels a stale waiting run when no checkpoint capture can finish it"
     assert.equal(summary.terminalizedRuns, 1);
     const runEvent = committedInput?.events.find((event) => event.type === "run.updated");
     assert.equal(runEvent?.type === "run.updated" ? runEvent.payload.status : null, "cancelled");
-  }).pipe(Effect.provide(layer));
+  }).pipe(Effect.provide(layer), Effect.provide(NodeCrypto.layer));
 });
 
 it.effect(
@@ -441,7 +442,7 @@ it.effect(
         ),
         [],
       );
-    }).pipe(Effect.provide(layer));
+    }).pipe(Effect.provide(layer), Effect.provide(NodeCrypto.layer));
   },
 );
 
@@ -760,7 +761,7 @@ it.effect.each([
         command.commandId,
       );
     }
-  }).pipe(Effect.provide(layer));
+  }).pipe(Effect.provide(layer), Effect.provide(NodeCrypto.layer));
 });
 
 it.effect(
@@ -922,7 +923,7 @@ it.effect(
           ["proposed_plan", false],
         ],
       );
-    }).pipe(Effect.provide(layer));
+    }).pipe(Effect.provide(layer), Effect.provide(NodeCrypto.layer));
   },
 );
 
@@ -1014,7 +1015,7 @@ it.effect("cancels workflow members and child roots without run ids after restar
         [childThreadId, "node.updated", "cancelled"],
       ],
     );
-  }).pipe(Effect.provide(layer));
+  }).pipe(Effect.provide(layer), Effect.provide(NodeCrypto.layer));
 });
 
 it.effect(
@@ -1220,7 +1221,7 @@ it.effect(
           : null,
         "idle",
       );
-    }).pipe(Effect.provide(layer));
+    }).pipe(Effect.provide(layer), Effect.provide(NodeCrypto.layer));
   },
 );
 
@@ -1366,7 +1367,7 @@ it.effect(
           (event) => event.type === "node.updated" && event.payload.id === doneSubagentNodeId,
         ),
       );
-    }).pipe(Effect.provide(layer));
+    }).pipe(Effect.provide(layer), Effect.provide(NodeCrypto.layer));
   },
 );
 
@@ -1518,5 +1519,5 @@ it.effect("leaves delegated tasks to their own child threads after process loss"
         : [],
     );
     assert.deepEqual(noted, [`subagent ${nativeSubagentId}`]);
-  }).pipe(Effect.provide(layer));
+  }).pipe(Effect.provide(layer), Effect.provide(NodeCrypto.layer));
 });
