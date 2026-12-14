@@ -603,6 +603,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
             onToggleThreadChildren={handleToggleThreadChildren}
             thread={thread}
             variant={item.item.variant}
+            outline={item.item.outline}
             hasQueuedMessages={item.hasQueuedMessages}
             snoozed={item.item.snoozed}
             pinned={item.item.pinned}

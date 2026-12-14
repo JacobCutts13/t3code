@@ -15,6 +15,7 @@ import {
   threadSearchSubject,
   type ThreadSearchShell,
 } from "./threadSearch.ts";
+import { adjacentGroupMembers, placePinnedGroups } from "./threadGroups.ts";
 import { effectiveSnoozed } from "./threadSettled.ts";
 import { isShownUnderParent, movedThreadCopyKeys } from "./threadShell.ts";
 import {
@@ -172,6 +173,7 @@ export type PartitionableThread = Pick<
   | "createdAt"
   | "environmentId"
   | "handoff"
+  | "group"
   | "hasActionableProposedPlan"
   | "hasPendingApprovals"
   | "hasPendingUserInput"
@@ -282,18 +284,28 @@ export function partitionThreadList<T extends PartitionableThread>(
       snoozed: isSnoozed,
       settled: isSettled,
       pinned: isPinned,
-      working: !isSnoozed && !isSettled && !isPinned && workingShelfEnabled && checkWorking(thread),
+      // A group stays in place while its members work, so its threads never wait in Working.
+      working:
+        !isSnoozed &&
+        !isSettled &&
+        !isPinned &&
+        workingShelfEnabled &&
+        !thread.group &&
+        checkWorking(thread),
     });
     pushToSection(section, thread, pinned, active, working, snoozed, settled);
   }
 
+  placePinnedGroups(pinned, active);
   const tree = input.nestedTree;
   const sortRoots = (
     threads: readonly T[],
     sort: (group: readonly T[]) => readonly T[],
     keepsOwnPlace?: (root: T) => boolean,
   ) =>
-    tree === undefined ? sort(threads) : sortThreadTreeRoots(threads, tree, sort, keepsOwnPlace);
+    adjacentGroupMembers(
+      tree === undefined ? sort(threads) : sortThreadTreeRoots(threads, tree, sort, keepsOwnPlace),
+    );
   const pinnedThreads = sortRoots(
     pinned,
     sortPinnedThreadsByOrderKey,
@@ -302,10 +314,16 @@ export function partitionThreadList<T extends PartitionableThread>(
   const activeThreads = input.sortActiveBySend
     ? sortRoots(active, sortWorkingThreadsBySend)
     : workingShelfEnabled
-      ? sortRoots(active, (group) => sortInboxThreadsByReturn(group, input.inboxReturnAt))
-      : sortRoots(active, sortActiveThreadsByOrderKey, (root) => root.activeOrderKey != null);
+      ? sortRoots(active, (group) =>
+          sortInboxThreadsByReturn(group, input.inboxReturnAt, visibleThreads),
+        )
+      : sortRoots(
+          active,
+          (group) => sortActiveThreadsByOrderKey(group, undefined, visibleThreads),
+          (root) => root.activeOrderKey != null,
+        );
   const workingThreads = sortRoots(working, sortWorkingThreadsBySend);
-  const snoozedThreads = sortSnoozedThreads(snoozed);
+  const snoozedThreads = adjacentGroupMembers(sortSnoozedThreads(snoozed));
   const settledThreads = (input.sortSettled ?? sortSettledThreads)(settled);
   const nextSnoozeWakeAt =
     snoozedThreads.find((thread) => thread.snoozedUntil != null)?.snoozedUntil ?? null;
@@ -396,13 +414,15 @@ export interface DerivedThreadListShelves<T> {
 }
 
 export function deriveThreadListShelves<
-  T extends Pick<EnvironmentThreadShell, "environmentId" | "id">,
+  T extends Pick<EnvironmentThreadShell, "environmentId" | "id" | "group">,
 >(input: DeriveThreadListShelvesInput<T>): DerivedThreadListShelves<T> {
   const listedSettledThreads =
     input.isListedSettled === undefined
       ? input.settledThreads
       : input.settledThreads.filter(input.isListedSettled);
   const settledCount = input.settledThreads.length + (input.unloadedSettledCount ?? 0);
+  // The limit counts threads in settled order, so a large group fills a page and loads no further.
+  // Older members sort below the rows already shown, so they never push one off the page.
   const limited =
     listedSettledThreads.length > input.settledLimit
       ? listedSettledThreads.slice(0, input.settledLimit)
@@ -421,8 +441,10 @@ export function deriveThreadListShelves<
             input.parkedRouteThreadKey,
         );
   const pagedSettled = routeSettled === undefined ? limited : [...limited, routeSettled];
-  const visibleSettledThreads =
-    pagedSettled.length === input.settledThreads.length ? input.settledThreads : pagedSettled;
+  // A group's shown members list together under one heading, at its newest member's place.
+  const visibleSettledThreads = adjacentGroupMembers(
+    pagedSettled.length === input.settledThreads.length ? input.settledThreads : pagedSettled,
+  );
   const renderedSettledThreads = input.settledShelfExpanded
     ? visibleSettledThreads
     : routeThreadOnly(visibleSettledThreads, input.parkedRouteThreadKey);

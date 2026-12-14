@@ -2854,6 +2854,7 @@
   "52b4d993806cfd39": ["This browser cannot decode ", ["codec"], "."],
   "76db937530aeb1a3": ["Video decoder: ", ["message"]],
   "9689a1f05388dacc": "This browser cannot play this device's WebRTC stream.",
+  "fb333d76045b519b": "This device is no longer available. Open it again to continue.",
   "a39d28427152ff07": "This Device Hub does not provide fixed Duo display feeds.",
   "f87190afbed03e8a": "Device stream stopped receiving video. Reconnecting…",
   "734a300760368b8c": ["This browser cannot decode this device's ", ["codec"], " stream."],
@@ -7733,6 +7734,8 @@
     ]
   ],
   "a775ec2c21165f4b": "Failed to snooze threads",
+  "f6781685f0d26730": "Add to group…",
+  "78b96e6088c4cb45": "Remove from group",
   "67b15904fced4288": [
     [
       "count",
@@ -7840,6 +7843,13 @@
   "4f55be1fe16f685e": "On another machine, so this machine's agent can't read it. Remove it or switch back to send.",
   "5bbac0e5afeec779": "Current thread",
   "1f5e04895bb5ed00": ["Thread, ", ["title"]],
+  "109d9b2e249f0b3b": "Some threads could not be updated",
+  "44ef83b3044fe629": "Failed to update the thread group",
+  "69b4919df47f81df": "Check the connection and try again.",
+  "e383e5fef833243b": "Rename group",
+  "016a8894ec3445da": "Ungroup threads",
+  "3f6d72fd4277b411": "Add to group",
+  "1d712cbfb1c36bc6": "Group name",
   "91dd9851247de1ac": "this environment",
   "02158996aa76f7f1": "Searching…",
   "4fb8f22ba6bb3b31": "Search failed",
@@ -8446,6 +8456,9 @@
   "62430a10261a50af": "Settle thread",
   "b4ed06cfd051c3f4": "Wake thread",
   "05c1a270adf3cba8": "Snooze",
+  "c15e52da0ef2e91b": "Move to group…",
+  "acddde18cffaf642": "Move to group",
+  "f5abe37d221769d7": "New group…",
   "8b6b79702f5776bd": "Rename thread",
   "3c857a9759c68dc6": "Regenerating…",
   "a63790d180d14271": "Regenerate title",
@@ -8730,6 +8743,8 @@
   "9ade536105186bfc": "This environment's server does not support pinning yet. Update the server to use Pin.",
   "9f6d295cdaf7958b": "This environment's server does not support reordering pinned threads yet. Update the server to reorder pins.",
   "3b890173a6021412": "Update this environment's server to reorder active threads.",
+  "54604e3f4e62f601": ["Unpin group \"", ["name"], "\"?"],
+  "a7c968e6e1d16e87": "This will move the group's threads out of your pinned section.",
   "d1b05dce314d9c1e": "Unpin thread \"this thread\"?",
   "d76787f796274a3c": ["Unpin thread \"", ["title"], "\"?"],
   "6695b76e97426e7a": "This will move the thread out of your pinned section.",
@@ -8918,6 +8933,7 @@
   ],
   "a76e3ae104cb075e": "Go home",
   "32f0bf2767460473": "Reload app",
+  "636ff2633ab8e813": "Use bundled frontend",
   "e1ee7933d7e81c9e": "Error report",
   "dc51ec5b41e61ba0": "Home",
   "a1c2e064ead9e88d": "Couldn’t start a new thread",
@@ -9199,6 +9215,8 @@
   "392f151cfaf9c7cc": "Enter to save the citation comment; Command/Ctrl+Enter to save and send; Shift+Enter for a new line.",
   "719979312f837062": "Add an optional comment...",
   "5faaba2f94d48413": "Shorten comment",
+  "3c8a9de1773bb67a": "Discard your comment?",
+  "abac141768d80661": "Keep editing",
   "55ea4384a5bea291": "Save",
   "f4238bce6dd83f34": [
     "Comments can contain up to",
@@ -9217,6 +9235,7 @@
   "9e1e62e0dcb6c4a6": "Cite selection in composer",
   "3f14c9a413fb5094": "Shorten selection",
   "66181bbbc33b88fc": "Cite",
+  "b6b373dd217d8ca9": "Ask in side chat",
   "b4e94c16db1d9373": "subagent",
   "a296bc3c238859b9": "command",
   "b6ef047cb7b6c0dd": "monitor",
@@ -9853,6 +9872,8 @@
     " app"
   ],
   "247271111f0b1553": ["Sign in to ", ["server"]],
+  "44217ed844aab32e": ["Don't ask to sign in to ", ["server"], " again"],
+  "7833bb766b06f6d4": "Don't ask again",
   "03266c0790a8be16": ["Signed in to ", ["server"]],
   "f52e87345a345e4a": [["server"], " needs a sign-in in T3 Code"],
   "40444c5493b45927": "The agent needs this sign-in to use the server. You'll finish it in your browser.",
@@ -10033,6 +10054,8 @@
   "ab327fb1fdb92a79": "Expand plan",
   "0a9329ecdd07ae0d": "Saving...",
   "ab72d114d0d156a9": "Save",
+  "17a26127d9e6c769": "Create group",
+  "b1d47cb8da547ee1": "Threads stay in their current lists.",
   "ac670afc4c280e6f": "Download as markdown",
   "7b4d16e6e203579d": "Save to workspace",
   "2e6574ee1fa81515": "Save plan to workspace",
@@ -12284,6 +12307,7 @@
   ],
   "8b66f7a0e87bdd36": "Fit width",
   "7a7a8dede71dc0db": "Find in PDF",
+  "00599d4c3d46849e": "Find in file",
   "c1c52ebba3cc943a": "Next matching page",
   "b2c0f3e7631946a4": "Loading image…",
   "d97b3b273277772c": "Fit image",
@@ -13777,6 +13801,7 @@
     ["number"],
     " on host"
   ],
+  "02f1d50d9fd962cd": ["Open ", ["repository"], " repository"],
   "2b55951478b71805": "Back to pull requests",
   "48338ee42b00c5bc": "receives changes from",
   "552cd1d8b82c5688": "Pull request tabs",
@@ -17207,6 +17232,9 @@
   "9d32746c0e493ffb": "Beta",
   "305873990baf4738": "Group sidebar threads into project folders. Pinned threads stay on top, and Snoozed and Settled stay below the folders.",
   "ccc1e5c173b087a2": "Boring sidebar (group by project)",
+  "450a2adc716f74ab": "Keep this machine's related threads together in the sidebar, with threads from other projects and machines. Its agents can read and change groups. Turn it on for each machine. While off, its threads keep their groups but nothing shows them.",
+  "2f50aa20dc2b1bf0": "Thread groups",
+  "cb6e8342b756a092": "beta group related threads sidebar machines",
   "d15c3375b72fa1de": "Show folder threads on two lines: the title, then the items you place on the sidebar thread card in Appearance.",
   "6601877529f4e924": "Two-line folder rows",
   "53d1365efb943e75": "Share a thread with a guest who watches it live in a browser and sends messages you approve. Sign in to T3 Connect to use guest links.",
@@ -18750,7 +18778,6 @@
   "5b0e2687bc15a535": "Sidebar thread rows",
   "7ab7e47220db2448": "Default diff file state",
   "705185649eb930eb": "Diff whitespace changes",
-  "462923364881e9ec": "Open pull requests and changes panels proactively",
   "086390aaf8ac8864": "Show skills in slash menu",
   "a8b9148b7c375981": "Rich text composer",
   "707775b217e0ff0b": "Send shortcut",
@@ -18862,7 +18889,6 @@
   "ff16061e72d7207b": "Reset default diff file state to default",
   "2af9803f8d97f2e2": "Collapsed",
   "0f2f621b14cb9594": "Expanded",
-  "ac6e0ccffc526b89": "Open linked pull requests first. Otherwise, open Changes for edits to at least 3 files or 50 lines.",
   "04f0afcb696860e0": "Reset proactive panels to default",
   "d0f59e3bd18a620a": "When to compact an idle Claude thread over 200,000 tokens: after you return, just before its prompt cache expires, or never. Each Claude provider can override this.",
   "c4187917b1a58a7f": "Reset compact idle threads to default",
@@ -20812,7 +20838,6 @@
   "70b8c36ffa9244b8": "diff ignore spaces edits default",
   "3d6868c98d7d9bc1": "collapsed expanded collapse expand files pull request pr code tab",
   "569646fa8c570d95": "stacked split side by side unified inline view",
-  "3e887183b5762f70": "proactive automatically open diff pull request pr right panel agent completion",
   "4a474a930795b92a": "command menu dollar $ slash /",
   "6f260bda07e34519": "composer rich text tiptap bold italic markdown styled wysiwyg",
   "6aa85bf2d9d5f5e1": "enter return command ctrl multiline prompt new line composer",
@@ -21048,6 +21073,17 @@
   "ed6d7d499e49f776": ", working",
   "e2d530b6975f1016": "Dismiss provider update notice",
   "3cef7762c22f5fb1": "Dismiss until provider status changes",
+  "0d3c18666db35887": ["Group actions for ", ["name"]],
+  "e63f39d2dec63ede": "Unpin group",
+  "9f574222c0dc9b59": "Pin group",
+  "d13b02f1d40e3334": "Reopen group",
+  "dd34a9899eea60c4": "Settle group",
+  "1a6b9a352e22522d": "Wake group",
+  "4f6d4b853f5e7adc": "Snooze group",
+  "9061c9db0c7c9863": "Rename group",
+  "67f766e89d72d0c8": "Ungroup threads",
+  "fff4e0dabbb7668d": "New thread in group",
+  "3054a3b9fe618eeb": ["In group ", ["name"]],
   "689aaab6a2ebc383": ["New thread (", ["shortcut"], ")"],
   "ec7b0cdfbad3781b": "Recent searches",
   "864ca44018ff0359": "Clear search history",
@@ -22561,6 +22597,73 @@
   "f505b62311ba6476": "Other environments",
   "36fe056f9e13d36f": ["Unpin ", ["label"]],
   "b71568956ab7ff02": ["Pin ", ["label"]],
+  "4b3c32488aeb6888": ["This device's session on ", ["host"], " expired"],
+  "4f999b756625e3c9": ["This device's access to ", ["host"], " was revoked"],
+  "2c0262f6931c8c4d": ["T3 Code on ", ["host"], " did not receive this device's sign-in"],
+  "96b19540d3b0d48b": "T3 Connect rejected this device's sign-in proof",
+  "133b5b6c6db541b9": ["T3 Code on ", ["host"], " rejected this device's sign-in proof"],
+  "99764ff16fb386f2": ["This device does not have permission to access ", ["host"]],
+  "f121312ffb55e385": [
+    "This device's session on ",
+    ["host"],
+    " expired. Retry, or sign out of T3 Connect and sign in again."
+  ],
+  "296de0abdaad2844": [
+    "This device's session on ",
+    ["host"],
+    " expired. Pair it again with a new pairing link from ",
+    ["host"],
+    "."
+  ],
+  "055014fc8f5555d6": [
+    "This device's access to ",
+    ["host"],
+    " was revoked. Retry, or approve this device again on ",
+    ["host"],
+    "."
+  ],
+  "f74bda2f439dc17e": [
+    "This device's access to ",
+    ["host"],
+    " was revoked. Pair it again with a new pairing link from ",
+    ["host"],
+    "."
+  ],
+  "16c7db717f07a9cc": [
+    "Check whether a reverse proxy in front of ",
+    ["host"],
+    " is stripping the Authorization header, or pair this device again with a new pairing link from ",
+    ["host"],
+    "."
+  ],
+  "2e7dc4607c528a79": "Retry. If it keeps failing, sign out of T3 Connect and sign in again.",
+  "f6b8265f592c9ff9": [
+    "Retry. If it keeps failing, check any proxy between this device and ",
+    ["host"],
+    ", or pair this device again."
+  ],
+  "cfce15ec99663778": [
+    "This device's sign-in to ",
+    ["host"],
+    " does not grant the required access. Retry, or sign out of T3 Connect and sign in again."
+  ],
+  "be9c037310085460": [
+    "This device's sign-in to ",
+    ["host"],
+    " does not grant the required access. Pair it again with a pairing link from ",
+    ["host"],
+    " that grants the needed permissions."
+  ],
+  "a424fe10a4cfed9d": [
+    "T3 Code on ",
+    ["host"],
+    " did not accept this device's sign-in. Retry, or sign out of T3 Connect and sign in again."
+  ],
+  "57b997ea239b01eb": "The environment did not receive credentials for this request.",
+  "4e35f20768655e8d": "The environment session has expired.",
+  "3db2fe8775c0c11c": "The environment session was revoked.",
+  "dfed99393c514126": "This environment session has expired. Refresh the page or pair this device again.",
+  "e86e515f1ecc08b7": "This environment session was revoked. Pair this device again to restore access.",
   "34bb5bc6948a02bf": [
     "Could not load ",
     [
@@ -22740,23 +22843,119 @@
   "466fedece1f482ae": "Model",
   "b04d07a7e53f477b": "The OpenRouter model that transcribes your dictation.",
   "e7099a2abf7a2773": "tts text to speech speak read aloud Grok OpenRouter ElevenLabs voice playback",
-  "204e1655f016b74d": "Add repo worktrees",
-  "b0bce34374cdcc49": ["Update ", ["host"], " to fork threads."],
-  "30fc3525878ffa68": "All teams",
-  "41dfed288eece177": ["All ", ["scopes"]],
-  "715c4712f01d286e": "Side chats can't be forked",
-  "9540d2fdd1143c11": "Available after a completed turn",
-  "76201200cf25abe6": "Pick one or several repositories on this machine",
-  "144a27fc69e58ebd": ["Keep this ", ["product"], " awake"],
-  "9619088d1a2b8cb5": ["Let this ", ["product"], " sleep"],
-  "c6e9ad8bc6eb72a4": "Fork thread",
+  "9cbfb8fc9be6b579": ["Watching pull requests ", ["references"]],
+  "8aa9ad39cfb09049": "Relay is limiting agent activity updates from this environment.",
+  "a00650204a67f954": "Only an address T3 Connect found can be paired directly.",
+  "3706b4712aa54731": "Connect to this environment before pairing directly.",
+  "19ec7f443ee94399": "Update T3 Code on this environment to pair directly.",
+  "2f27f3ecb9bf8c15": ["The environment could not issue a pairing code: ", ["cause"]],
+  "fdf05ae83a79abfe": "This environment is no longer saved.",
+  "515cd49a93147b17": "This device could not sign the pairing request.",
+  "1ed563e1ec14a8ef": "Pair this address so it keeps working without T3 Connect. The host lists this device under Sharing & access.",
+  "621b9cb6cfa5b290": "Pair directly",
+  "4d46008614db6682": "Connect to this environment through T3 Connect before pairing directly.",
+  "392aee0f679754d8": "You signed out of T3 Connect while pairing.",
+  "7277ba8fdbec9bf4": "paired directly",
+  "cae9a2562d292fb2": "Removed when you sign out of T3 Connect or switch accounts.",
+  "d26940b4c84bc412": "Could not pair directly",
+  "cf60d69dc03bf548": "This route changed or was removed while pairing.",
+  "7fb949a3145125c8": "Pairing…",
+  "d1f5354a78226035": "This thread is in its own window",
+  "8f854df0cff4fba4": "Bring back here",
+  "42b160509203f90d": "Show window",
+  "4e4aef4304d3d46b": "Return to main window",
+  "fdce7a834dd0dc4e": "Pop out into window",
+  "3c308ae0ad70a2b1": "Right-click a thread to open it in its own window.",
+  "d5955ff43dc976f4": "Thread pop-out windows",
+  "0419a86dcbff1088": "beta popout pop out detach floating standalone thread window",
+  "1157f537c401b4c1": "Show subagents",
+  "812a2837be6f89a7": "This thread has no subagents yet.",
+  "af78759c2937cec5": "No subagents in this thread yet.",
+  "9a471246c0b75e69": "Subagents",
+  "87c43dba480dd8e0": "Watch and open subagents running for this thread.",
+  "37369a29116b293b": "Back to subagents",
+  "8d085c9ed0273724": "Stop entire workflow",
+  "e7f34f4a3a1ad8ad": "Stop subagent",
+  "06dea1c0b1c820eb": "Open subagents in panel",
+  "ab3eb29c2afd79f9": "Needs input",
+  "bb587c71ad619254": "Could not load subagents",
+  "56a3cb02e961194c": "No subagents yet",
+  "1108860eb12b1a2c": "Open subagents, pull requests, and changes panels proactively",
+  "5343a6d5a58c9fee": "Open active subagents and linked pull requests first. Otherwise, open Changes for edits to at least 3 files or 50 lines.",
+  "03f05e395eb0ecad": "proactive automatically open subagents agents diff pull request pr right panel agent completion",
+  "c3a48b9bbe9004ae": "Show usage consumed",
+  "3c6389b97a0c96f7": "Fill usage limit bars from 0% to 100% used instead of draining the remaining allowance.",
+  "c63e9a5eafa16acb": "usage limits bars direction used remaining quota percent",
+  "8df7cab528d61531": "used",
+  "e0baa87d79ec7ed5": [["label"], ": ", ["used"], "% used, ", ["resetsIn"]],
+  "ce5c14971ba74aae": [["label"], ": ", ["used"], "% used"],
+  "cdf3d054142d3cdc": [
+    ["label"],
+    ": ",
+    ["used"],
+    "% used, ",
+    ["timeLeft"],
+    "% of the window left, ",
+    ["resetsIn"]
+  ],
+  "10751469b037b920": [["label"], ": ", ["used"], "% used, ", ["timeLeft"], "% of the window left"],
+  "1ce8ed8a85af072d": [["used"], "% used · ", ["timeLeft"], "% of the window left"],
+  "aaece382549a115a": [["name"], ": ", ["used"], "% used"],
+  "ca834f7ebabb9f37": [["label"], ": ", ["used"], "% used across ", ["accounts"], " accounts"],
+  "39b83a62239554fc": "Reset usage limit bar direction to default",
+  "1d28859f957f9a4b": "Used",
+  "4817dcff4ca87b3a": [["elapsed"], "% used by now"],
   "000911665fdb0498": "Search repositories",
-  "442f0b28549f1847": "Search repositories…",
-  "2ccc25027e4514d4": "Create project from repositories",
+  "031d9bdae1628c2f": "No repositories match.",
+  "03ca385860f8b598": "Reset prompt to run on settle",
+  "0466af68c0bd29b6": "Restart failed.",
   "05025c6ff0322c66": "Selected",
+  "0a35d672ae3a2ea3": "Start an agent on this issue",
+  "144a27fc69e58ebd": ["Keep this ", ["product"], " awake"],
+  "1452dd944452ae16": [
+    "Opens ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "14a7f0c2c44e0c83": "No other repositories match.",
+  "19714753ef623b21": "Every new worktree thread also gets a worktree of each repository below, in its own folder inside the thread. Paths are clones on this machine.",
+  "1db45f9d7860d9d5": ["Up to ", ["count"], " repositories can share a project."],
+  "1f5b0c313811b4e8": "prompt instructions message skill settle cleanup",
+  "1fecf16f4341842e": "Project created without its repositories",
+  "204e1655f016b74d": "Add repo worktrees",
+  "23b3d2c554e661dc": "Start a read-only review agent on this pull request",
+  "2ad0f8366bd00f79": "Choose a project above to run its Cursor threads in a Cursor Cloud environment.",
+  "2b28d7e660954b52": "default branch",
+  "2b28f45376f05f99": "Could not start the review",
+  "2b74e59e055af582": [
+    ["name"],
+    " can't be combined with other repositories: its folder name has characters that aren't allowed."
+  ],
+  "2b8259693c7fb440": ["Could not move ", ["issue"], " to ", ["state"]],
+  "2ccc25027e4514d4": "Create project from repositories",
+  "30572e3fe05b6ce1": [
+    "Restart ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " to apply pulled code?"
+  ],
+  "30fc3525878ffa68": "All teams",
+  "39c6990c179b9aca": "The review started, but the pull request is not linked to it",
   "3bfb60e70a436a55": "Repos",
-  "f77f96288bff35f1": "Looking for repositories…",
-  "74612f29140bd882": "Could not read your repositories folder.",
+  "3d1534af0c53ff07": "Cursor threads in this project start a Cursor Cloud agent from the pushed branch and open a pull request.",
+  "3e887183b5762f70": "proactive automatically open diff pull request pr right panel agent completion",
+  "41dfed288eece177": ["All ", ["scopes"]],
+  "426f04ca23467c41": [["command"], " failed."],
+  "442f0b28549f1847": "Search repositories…",
+  "462923364881e9ec": "Open pull requests and changes panels proactively",
+  "47db1fcf14de6668": ["Open #", ["number"], " on ", ["host"]],
+  "48b67132109c59ec": "Dispatched",
+  "4aa549a5d5d1abf0": "Start review",
+  "4b7d3771fc1bc584": "Could not read the project's branches",
   "4b9569eebadda91e": [
     "No git repositories found in ",
     {
@@ -22765,151 +22964,23 @@
     },
     "."
   ],
-  "14a7f0c2c44e0c83": "No other repositories match.",
-  "031d9bdae1628c2f": "No repositories match.",
-  "831dc75421758cf6": "Pick one repository, or several to work across them.",
-  "1452dd944452ae16": [
-    "Opens ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "ca8291e195a9d40d": "Save",
-  "1db45f9d7860d9d5": ["Up to ", ["count"], " repositories can share a project."],
-  "2b74e59e055af582": [
-    ["name"],
-    " can't be combined with other repositories: its folder name has characters that aren't allowed."
-  ],
+  "4c0fe26a3113568e": "Restart now",
+  "4ef6e63f23d596d0": "Showing the most recently updated review requests.",
+  "556d13ef238f5d03": "Dispatch agent",
+  "56bf0205cc59eb58": "This connection cannot check out pull requests or start threads.",
+  "56e1e86a30467ef5": "My projects",
+  "587ea3963f450915": "Add",
+  "5de23f576b4a9d5f": [["project"], " is not a git repository."],
   "5e5eb9b3d6bbf80c": [
     "A repository named ",
     ["name"],
     " is already selected; both would use the same folder."
   ],
-  "60a19648bc890c90": "This connection cannot change settings, which a multi-repository project needs.",
-  "1fecf16f4341842e": "Project created without its repositories",
-  "9c12197402bddd2c": [
-    ["error"],
-    " Add them in Settings → Projects → Repositories. The project is in ",
-    ["path"],
-    "."
-  ],
-  "faccc68f2b645483": "Could not start the agent",
-  "4b7d3771fc1bc584": "Could not read the project's branches",
-  "acac010e5d8cce01": "Cannot dispatch",
-  "5de23f576b4a9d5f": [["project"], " is not a git repository."],
-  "5f8fd1a79d003bb4": [["project"], " has no default, ", ["main"], " or ", ["master"], " branch."],
-  "70d45e35d638f811": "No model is available.",
-  "9aa04a205b7cd6cc": "The agent started, but the issue is not linked to it",
-  "96007d11df0de9e2": "Could not dispatch the issue",
-  "2b8259693c7fb440": ["Could not move ", ["issue"], " to ", ["state"]],
-  "c6c5d905641a5125": ["Moved ", ["issue"], " to ", ["state"]],
-  "56bf0205cc59eb58": "This connection cannot check out pull requests or start threads.",
-  "fd61e2982f8603af": "Cannot start the review",
   "5eb7fb3548c292ef": "Could not check out the pull request",
-  "39c6990c179b9aca": "The review started, but the pull request is not linked to it",
-  "2b28f45376f05f99": "Could not start the review",
-  "9c4a336e968c31d6": "Could not change keep awake",
-  "426f04ca23467c41": [["command"], " failed."],
-  "a3c990578482123c": [
-    "Fork of ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "910bc16d9db7d26f": ["Open ", ["key"], " on ", ["host"]],
-  "56e1e86a30467ef5": "My projects",
-  "fa7aa05680def9cd": "Which repositories",
-  "90925a9fc5ceb163": "Project",
-  "cbddf46dcf089664": "A thread is already working on this issue",
-  "556d13ef238f5d03": "Dispatch agent",
-  "de7fae07e7b5761e": "Choose a project to dispatch into",
-  "0a35d672ae3a2ea3": "Start an agent on this issue",
-  "48b67132109c59ec": "Dispatched",
-  "946b41447ab2da01": [
-    "Open ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " repository"
-  ],
-  "cd031e3a5e35439b": "Choose a project to review this pull request in",
-  "23b3d2c554e661dc": "Start a read-only review agent on this pull request",
-  "47db1fcf14de6668": ["Open #", ["number"], " on ", ["host"]],
-  "9ccb5ed0feece929": "A review thread is already open for this pull request",
-  "4aa549a5d5d1abf0": "Start review",
-  "a9520f80d1d3df14": "Dispatched",
-  "4ef6e63f23d596d0": "Showing the most recently updated review requests.",
-  "d8755a58428606c2": "Review",
-  "78bcc36aeea19443": "Run locally",
-  "74e71146f16bc6b4": "Cloud environment",
-  "3d1534af0c53ff07": "Cursor threads in this project start a Cursor Cloud agent from the pushed branch and open a pull request.",
-  "2ad0f8366bd00f79": "Choose a project above to run its Cursor threads in a Cursor Cloud environment.",
-  "9a38e77a6bd0298e": "Use letters, numbers, dots, dashes or underscores for the folder name.",
-  "b0b347df5e097872": "Enter the path of the repository's clone.",
-  "f6497b3f8dd5ae53": "A repository with that folder name is already listed.",
-  "a8cca6b05109fbbc": ["At most ", ["count"], " repositories."],
-  "19714753ef623b21": "Every new worktree thread also gets a worktree of each repository below, in its own folder inside the thread. Paths are clones on this machine.",
-  "d5c8fa1b5d3127db": "Folder name",
+  "5f8fd1a79d003bb4": [["project"], " has no default, ", ["main"], " or ", ["master"], " branch."],
+  "60a19648bc890c90": "This connection cannot change settings, which a multi-repository project needs.",
   "60be42d8f0db837c": "Repository folder name",
-  "a06e6b0eea4ff3a1": "Repository path",
-  "2b28d7e660954b52": "default branch",
-  "8b7c56209fd38041": "Repository base branch",
-  "86208b40a5e96c1e": {
-    "t": "Plural",
-    "i": 1,
-    "d": {
-      "b": {
-        "one": {
-          "t": "C2",
-          "i": 2,
-          "c": [
-            {
-              "i": 3,
-              "v": "v"
-            },
-            " repository"
-          ]
-        },
-        "other": [
-          {
-            "i": 2,
-            "v": "v"
-          },
-          " repositories"
-        ]
-      },
-      "t": "p"
-    }
-  },
-  "587ea3963f450915": "Add",
-  "dc502d8d3fc3db86": "Sent to the agent when a finished thread settles. Leave empty to disable. Runs an extra turn before cleanup.",
-  "03ca385860f8b598": "Reset prompt to run on settle",
-  "d227331f4ccd8ec3": "Prompt to run on settle",
-  "8ca3b9506eabe222": "Summarise what changed and update the project notes.",
-  "1f5b0c313811b4e8": "prompt instructions message skill settle cleanup",
-  "b7d3ca1892dbb25c": [
-    "Keeping this ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " awake. Click to let it sleep."
-  ],
-  "a00c2ca8bcf2e5b8": [
-    "Keep this ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " awake"
-  ],
-  "a4542b71e66d9c74": ["Could not restart ", ["product"]],
-  "0466af68c0bd29b6": "Restart failed.",
   "610548cd83974f9a": "New code pulled · Restart",
-  "e2ca7c0bbd920d9c": "No threads are running.",
   "66ff4dbed381f815": {
     "t": "Plural",
     "i": 1,
@@ -22945,14 +23016,111 @@
       "t": "p"
     }
   },
-  "30572e3fe05b6ce1": [
-    "Restart ",
+  "70d45e35d638f811": "No model is available.",
+  "715c4712f01d286e": "Side chats can't be forked",
+  "74612f29140bd882": "Could not read your repositories folder.",
+  "74e71146f16bc6b4": "Cloud environment",
+  "76201200cf25abe6": "Pick one or several repositories on this machine",
+  "78bcc36aeea19443": "Run locally",
+  "831dc75421758cf6": "Pick one repository, or several to work across them.",
+  "86208b40a5e96c1e": {
+    "t": "Plural",
+    "i": 1,
+    "d": {
+      "b": {
+        "one": {
+          "t": "C2",
+          "i": 2,
+          "c": [
+            {
+              "i": 3,
+              "v": "v"
+            },
+            " repository"
+          ]
+        },
+        "other": [
+          {
+            "i": 2,
+            "v": "v"
+          },
+          " repositories"
+        ]
+      },
+      "t": "p"
+    }
+  },
+  "8b7c56209fd38041": "Repository base branch",
+  "8ca3b9506eabe222": "Summarise what changed and update the project notes.",
+  "90925a9fc5ceb163": "Project",
+  "910bc16d9db7d26f": ["Open ", ["key"], " on ", ["host"]],
+  "946b41447ab2da01": [
+    "Open ",
     {
       "i": 1,
       "v": "v"
     },
-    " to apply pulled code?"
+    " repository"
   ],
+  "9540d2fdd1143c11": "Available after a completed turn",
+  "96007d11df0de9e2": "Could not dispatch the issue",
+  "9619088d1a2b8cb5": ["Let this ", ["product"], " sleep"],
+  "9a38e77a6bd0298e": "Use letters, numbers, dots, dashes or underscores for the folder name.",
+  "9aa04a205b7cd6cc": "The agent started, but the issue is not linked to it",
+  "9c12197402bddd2c": [
+    ["error"],
+    " Add them in Settings → Projects → Repositories. The project is in ",
+    ["path"],
+    "."
+  ],
+  "9c4a336e968c31d6": "Could not change keep awake",
+  "9ccb5ed0feece929": "A review thread is already open for this pull request",
+  "a00c2ca8bcf2e5b8": [
+    "Keep this ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " awake"
+  ],
+  "a06e6b0eea4ff3a1": "Repository path",
+  "a3c990578482123c": [
+    "Fork of ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "a4542b71e66d9c74": ["Could not restart ", ["product"]],
+  "a8cca6b05109fbbc": ["At most ", ["count"], " repositories."],
+  "a9520f80d1d3df14": "Dispatched",
+  "ac6e0ccffc526b89": "Open linked pull requests first. Otherwise, open Changes for edits to at least 3 files or 50 lines.",
+  "acac010e5d8cce01": "Cannot dispatch",
+  "b0b347df5e097872": "Enter the path of the repository's clone.",
+  "b0bce34374cdcc49": ["Update ", ["host"], " to fork threads."],
   "b588530db06f58ad": "Later",
-  "4c0fe26a3113568e": "Restart now"
+  "b7d3ca1892dbb25c": [
+    "Keeping this ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " awake. Click to let it sleep."
+  ],
+  "c6c5d905641a5125": ["Moved ", ["issue"], " to ", ["state"]],
+  "c6e9ad8bc6eb72a4": "Fork thread",
+  "ca8291e195a9d40d": "Save",
+  "cbddf46dcf089664": "A thread is already working on this issue",
+  "cd031e3a5e35439b": "Choose a project to review this pull request in",
+  "d227331f4ccd8ec3": "Prompt to run on settle",
+  "d5c8fa1b5d3127db": "Folder name",
+  "d8755a58428606c2": "Review",
+  "dc502d8d3fc3db86": "Sent to the agent when a finished thread settles. Leave empty to disable. Runs an extra turn before cleanup.",
+  "de7fae07e7b5761e": "Choose a project to dispatch into",
+  "e2ca7c0bbd920d9c": "No threads are running.",
+  "f6497b3f8dd5ae53": "A repository with that folder name is already listed.",
+  "f77f96288bff35f1": "Looking for repositories…",
+  "fa7aa05680def9cd": "Which repositories",
+  "faccc68f2b645483": "Could not start the agent",
+  "fd61e2982f8603af": "Cannot start the review"
 }
