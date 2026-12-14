@@ -236,9 +236,13 @@ describe("Spec: Thread Lifecycle (Settle and Archive)", () => {
   });
 
   it.effect("rejects archiving an idle parent until its delegated child completes", () => {
-    const story = Story.make({ name: "lifecycle-archive-delegated-parent" });
     const parent = Thread.ref("archive-parent");
     const child = Thread.ref("archive-child");
+    const story = Story.make({
+      name: "lifecycle-archive-delegated-parent",
+      // Both archives share an unload lane. Let the child release it before waiting on the parent.
+      providers: { codex: { scriptUnloadThread: (threadId) => threadId === parent } },
+    });
     return story(
       Story.runningTurn(parent, "delegate work"),
       Story.when(Thread.delegate(parent, "keep working", { as: child })),
@@ -264,6 +268,10 @@ describe("Spec: Thread Lifecycle (Settle and Archive)", () => {
       Story.succeed(Provider.unloadThread),
       Story.projection(parent, (p) => {
         assert.isNotNull(p.thread.archivedAt);
+      }),
+      Story.projection(child, (p) => {
+        assert.isNotNull(p.thread.archivedAt);
+        assert.equal(p.thread.archivedWithParent, parent);
       }),
     );
   });

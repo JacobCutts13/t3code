@@ -32,6 +32,7 @@ export interface StoryProviderConfig {
   };
   readonly scriptOpenSession?: boolean;
   readonly scriptResumeThread?: boolean;
+  readonly scriptUnloadThread?: (threadId: ThreadId) => boolean;
   readonly supportsResumeTurn?: boolean;
   readonly continuationKey?: string;
   readonly planSelectionTransition?: ProviderAdapter.ProviderAdapterV2["Service"]["planSelectionTransition"];
@@ -277,10 +278,12 @@ export const make = (input: {
             .pipe(Effect.asVoid),
         stopSubagent: ({ providerThread, nativeTaskId }) =>
           calls.suspend("stopSubagent", { ...threadOf(providerThread), nativeTaskId }),
-        unloadThread: ({ providerThread, archive }) =>
-          calls
-            .suspend("unloadThread", { ...threadOf(providerThread), archive })
-            .pipe(Effect.asVoid),
+        unloadThread: ({ providerThread, archive }) => {
+          const thread = threadOf(providerThread);
+          return input.config.scriptUnloadThread?.(thread.threadId) === false
+            ? Effect.void
+            : calls.suspend("unloadThread", { ...thread, archive }).pipe(Effect.asVoid);
+        },
         readThreadSnapshot: () => Effect.die("readThreadSnapshot is not stubbed"),
         rollbackThread: (rollback) =>
           calls
