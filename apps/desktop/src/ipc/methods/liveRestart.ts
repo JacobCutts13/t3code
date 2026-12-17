@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off -- FileSystem has no stat-based watch, and the watched file is replaced by rename.
+// oxlint-disable-next-line effecttsgo/node-builtin-import -- FileSystem has no stat-based watch, and the watched file is replaced by rename.
 import * as NodeFS from "node:fs";
 
 import { DesktopLiveRestartStateSchema, type DesktopLiveRestartState } from "@t3tools/contracts";

@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off -- Runs two fixed macOS binaries and reads their stdout.
+// oxlint-disable-next-line effecttsgo/node-builtin-import -- Runs two fixed macOS binaries and reads their stdout.
 import * as NodeChildProcess from "node:child_process";
 
 import * as HostProcess from "@t3tools/shared/HostProcess";
