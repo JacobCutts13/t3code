@@ -56,6 +56,15 @@ vi.mock(import("~/state/query"), async (original) => ({
     data: asset.documentId ? { documentAttachmentId: asset.documentId } : null,
   })) as never,
 }));
+vi.mock(import("~/state/queries"), async (original) => ({
+  ...(await original()),
+  useTurnItemDetail: (() => ({ data: { item: storedItem } })) as never,
+}));
+const storedItem = {
+  type: "dynamic_tool",
+  input: { thread: "T-123" },
+  output: { result: { content: [], structuredContent: { thread: "T-123" } } },
+};
 const commands = vi.hoisted(() => ({ stopped: false, labels: [] as Array<string> }));
 const setup = (html: string) => {
   asset.html = html;
@@ -166,7 +175,7 @@ describe("McpAppFrame", () => {
     // The app resizes only after the host's answer reached it, so the bridge works both ways.
     await expect.element(row).toHaveStyle({ height: "321px" });
 
-    // A tool update hands the row an equal app in a new object, which re-attaches the host.
+    // Tool updates can supply an equal app in a new object.
     await screen.rerender(element());
     frame.contentWindow!.postMessage("leave", "*");
     await expect
@@ -238,6 +247,45 @@ describe("McpAppFrame", () => {
     await expect.element(screen.getByTitle("plain app")).toBeInTheDocument();
     await vi.waitFor(() => expect(asset.calledId).toBe("pinned"));
     expect(asset.requestedId).toBe("pinned");
+  });
+
+  it("delivers the stored thread when the row refreshes before initialization", async () => {
+    setup(
+      injectMcpAppDocumentBootstrap(`<script>
+        addEventListener("message", ({ data }) => {
+          if (data === "start") {
+            parent.postMessage({ jsonrpc: "2.0", method: "ui/notifications/initialized" }, "*");
+          }
+          if (data?.method === "ui/notifications/tool-result" && data.params.structuredContent.thread === "T-123") {
+            ${sizeChanged(619)}
+          }
+        });
+        ${sizeChanged(321)}
+      </script>`),
+    );
+    const element = () => (
+      <McpAppFrame
+        environmentId={EnvironmentId.make("environment")}
+        threadId={ThreadId.make("thread")}
+        conversationThreadId={ThreadId.make("thread")}
+        itemId={TurnItemId.make("item")}
+        revision="1"
+        app={{
+          attachmentId: "attachment",
+          server: "Demo",
+          tool: "show",
+          resourceUri: "ui://demo/app",
+        }}
+        onSendMessage={undefined}
+      />
+    );
+    await using screen = await render(element());
+    const frame = screen.getByTitle("Demo app").element() as HTMLIFrameElement;
+    const row = frame.parentElement!.parentElement!;
+    await expect.element(row).toHaveStyle({ height: "321px" });
+    await screen.rerender(element());
+    frame.contentWindow!.postMessage("start", "*");
+    await expect.element(row).toHaveStyle({ height: "619px" });
   });
 
   it("reconnects an app after its provider session resumes", async () => {
