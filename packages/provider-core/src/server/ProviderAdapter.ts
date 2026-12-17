@@ -738,6 +738,7 @@ export type OpenMcpAppTool = (input: {
 }) => Effect.Effect<McpAppToolConnection, ProviderAdapterV2Error, Scope.Scope>;
 
 export interface McpAppToolConnection {
+  readonly documentAttachmentId: Effect.Effect<string, ProviderAdapterV2Error, Scope.Scope>;
   readonly readOnly: (
     args: Record<string, unknown>,
   ) => Effect.Effect<boolean, ProviderAdapterV2Error>;

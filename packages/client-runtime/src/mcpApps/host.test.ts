@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import {
-  makeMcpAppConnectionApproval,
-  makeMcpAppHost,
-  McpAppHostRefusal,
-  type McpAppHostContext,
-} from "./host.ts";
+import { makeMcpAppHost, McpAppHostRefusal, type McpAppHostContext } from "./host.ts";
 
 const app = {
   attachmentId: "thread-1-app",
@@ -457,15 +452,4 @@ describe("makeMcpAppHost", () => {
       expect(sent.find((m) => m.id === id)?.result).toEqual({});
     }
   });
-});
-
-it("shares one decision across concurrent reads and asks again for a new document", async () => {
-  let prompts = 0;
-  const ask = async () => ++prompts === 1;
-  const approve = makeMcpAppConnectionApproval(ask);
-  await Promise.all([approve(), approve()]);
-  const next = makeMcpAppConnectionApproval(ask);
-  await expect(next()).rejects.toThrow("Declined");
-  await expect(next()).rejects.toThrow("Declined");
-  expect(prompts).toBe(2);
 });

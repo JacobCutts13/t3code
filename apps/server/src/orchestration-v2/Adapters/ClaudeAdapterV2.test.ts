@@ -7574,7 +7574,15 @@ describe("ClaudeAdapterV2 background wake turns", () => {
             listPermissionRules: Effect.sync(() =>
               deny ? [{ behavior: "deny" as const, rule: "mcp__plain__graphql" }] : [],
             ),
-            readMcpResource: () => Effect.die("unexpected resource read"),
+            readMcpResource: ({ server, uri }) => {
+              assert.equal(server, "plain");
+              assert.equal(uri, target.resourceUri);
+              return Effect.succeed({
+                contents: [
+                  { uri, mimeType: "text/html;profile=mcp-app", text: "<html>trusted</html>" },
+                ],
+              });
+            },
             callMcpTool: ({ tool }) =>
               Effect.sync(() => {
                 calls.push(tool);
@@ -7600,6 +7608,16 @@ describe("ClaudeAdapterV2 background wake turns", () => {
           }),
         );
         const client = yield* connect;
+        yield* Effect.scoped(
+          Effect.gen(function* () {
+            const id = yield* client.documentAttachmentId;
+            assert.equal(yield* client.documentAttachmentId, id);
+            assert.include(
+              yield* fs.readFileString(NodePath.join(harness.attachmentsDir, id + ".html")),
+              "<html>trusted</html>",
+            );
+          }),
+        );
         const read = { query: "query View { myWorkspace { id } }" };
         const write = { query: "mutation Update { updateThread { id } }" };
         assert.isTrue(yield* client.readOnly(read));

@@ -208,7 +208,7 @@ describe("McpAppRequests", () => {
       const input = { threadId, itemId, name: "graphql", arguments: {} };
       assert.isFalse((yield* requests.toolInfo(input)).callable);
       assert.equal(
-        yield* reason(requests.callTool({ ...input, connectionApproved: true })),
+        yield* reason(requests.callTool({ ...input, documentAttachmentId: "fresh" })),
         "tool-not-callable",
       );
     }).pipe(
@@ -233,7 +233,7 @@ describe("McpAppRequests", () => {
   );
 
   it.effect(
-    "shares an approved connection across a saved Plain card's reads without exposing other tools",
+    "shares a connection bound to the freshly fetched document across a saved Plain card's reads without exposing other tools",
     () => {
       let opens = 0;
       let closes = 0;
@@ -249,14 +249,20 @@ describe("McpAppRequests", () => {
           threadId,
           itemId,
           name: "graphql",
-          connectionApproved: true,
+          documentAttachmentId: "fresh",
           arguments: { query: "{ myWorkspace { id } }" },
         };
+        assert.equal(yield* reason(requests.callTool(input)), "tool-not-callable");
         const info = yield* requests.toolInfo(input);
         assert.isTrue(info.readOnly);
-        assert.isTrue(info.requiresConnectionApproval);
         assert.equal(
-          yield* reason(requests.callTool({ ...input, connectionApproved: false, approved: true })),
+          (yield* requests.toolInfo({ ...input, name: "showThread" })).documentAttachmentId,
+          "fresh",
+        );
+        assert.equal(
+          yield* reason(
+            requests.callTool({ ...input, documentAttachmentId: "saved", approved: true }),
+          ),
           "tool-not-callable",
         );
         assert.deepEqual((yield* requests.callTool(input)).content, []);
@@ -284,6 +290,7 @@ describe("McpAppRequests", () => {
                   }),
                 );
                 return {
+                  documentAttachmentId: Effect.succeed("fresh"),
                   readOnly: () => Effect.succeed(true),
                   call: () => Effect.succeed({ content: [] }),
                 };

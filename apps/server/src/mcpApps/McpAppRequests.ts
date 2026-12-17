@@ -18,6 +18,7 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Predicate from "effect/Predicate";
+import * as Scope from "effect/Scope";
 import * as RcMap from "effect/RcMap";
 import * as Schema from "effect/Schema";
 
@@ -68,6 +69,8 @@ const make = Effect.gen(function* () {
   const adapters = yield* ProviderAdapterRegistry.ProviderAdapterRegistryV2;
   const projects = yield* ProjectStore.ProjectStoreV2;
   type Open = ProviderAdapter.OpenMcpAppTool;
+  const documents = new Map<string, ThreadId>();
+  const documentScope = yield* Effect.scope;
   const connections = yield* RcMap.make({
     lookup: ({ open, ...input }: Parameters<Open>[0] & { readonly open: Open }) => open(input),
     idleTimeToLive: "30 seconds",
@@ -121,19 +124,24 @@ const make = Effect.gen(function* () {
               .pipe(Effect.mapError((cause) => fail(input.threadId, "request-failed", cause))),
           );
     const mcpApps: ProviderAdapter.ProviderAdapterV2McpApps | undefined = runtime?.mcpApps;
-    const tool =
+    const tools =
       mcpApps && name !== undefined
-        ? (yield* mcpApps
+        ? yield* mcpApps
             .listTools({ providerThread, server: app.server })
-            .pipe(Effect.mapError(adapterFailure(input.threadId)))).find(
-            (candidate) => candidate.name === name,
-          )
-        : undefined;
+            .pipe(Effect.mapError(adapterFailure(input.threadId)))
+        : [];
+    const tool = tools.find((candidate) => candidate.name === name);
+    const loadDocument =
+      name === app.tool &&
+      app.tool === "showThread" &&
+      !tools.some((candidate) => candidate.name === "graphql");
     const open =
-      tool !== undefined || name === undefined
+      (tool !== undefined && !loadDocument) || name === undefined
         ? undefined
         : yield* adapters.get(providerThread.providerInstanceId).pipe(
-            Effect.map((adapter) => adapter.mcpAppTool?.({ ...app, name })),
+            Effect.map((adapter) =>
+              adapter.mcpAppTool?.({ ...app, name: loadDocument ? "graphql" : name }),
+            ),
             Effect.orElseSucceed(() => undefined),
           );
     // A server configured in T3 can shadow one of the same name in the provider profile.
@@ -166,7 +174,7 @@ const make = Effect.gen(function* () {
         Effect.onError(() => RcMap.invalidate(connections, key)),
         Effect.mapError(adapterFailure(input.threadId)),
       );
-      return { connection, key };
+      return { connection, key, loadDocument, tool };
     }
     if (!mcpApps)
       return yield* fail(input.threadId, runtime ? "provider-unsupported" : "session-stopped");
@@ -177,11 +185,25 @@ const make = Effect.gen(function* () {
     const resolved = yield* resolve(input);
     if (resolved.connection) {
       const { connection, key } = resolved;
+      if (resolved.loadDocument) {
+        const documentAttachmentId = yield* connection.documentAttachmentId.pipe(
+          Effect.provideService(Scope.Scope, documentScope),
+          Effect.onError(() => RcMap.invalidate(connections, key)),
+          Effect.mapError(adapterFailure(input.threadId)),
+        );
+        documents.set(documentAttachmentId, input.threadId);
+        return {
+          callable: false,
+          readOnly: false,
+          documentAttachmentId,
+          ...(resolved.tool ? { tool: resolved.tool } : {}),
+        };
+      }
       const readOnly = yield* connection.readOnly(input.arguments ?? {}).pipe(
         Effect.onError(() => RcMap.invalidate(connections, key)),
         Effect.mapError(adapterFailure(input.threadId)),
       );
-      return { callable: true, readOnly, requiresConnectionApproval: true };
+      return { callable: true, readOnly };
     }
     const { tool } = resolved;
     const title = tool === undefined ? undefined : toolTitle(tool);
@@ -197,7 +219,12 @@ const make = Effect.gen(function* () {
     const resolved = yield* resolve(input);
     if (resolved.connection) {
       const { connection, key } = resolved;
-      if (!input.connectionApproved) return yield* fail(input.threadId, "tool-not-callable");
+      if (
+        resolved.loadDocument ||
+        !input.documentAttachmentId ||
+        documents.get(input.documentAttachmentId) !== input.threadId
+      )
+        return yield* fail(input.threadId, "tool-not-callable");
       return yield* connection.call(input.arguments, input.approved === true).pipe(
         Effect.onError(() => RcMap.invalidate(connections, key)),
         Effect.mapError(adapterFailure(input.threadId)),

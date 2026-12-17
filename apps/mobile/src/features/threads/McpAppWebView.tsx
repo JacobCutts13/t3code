@@ -4,7 +4,6 @@ import * as Dialog from "../../components/ui/Dialog";
 import type { EnvironmentId, ThreadId, TurnItemId } from "@t3tools/contracts";
 import {
   makeMcpAppHost,
-  makeMcpAppConnectionApproval,
   McpAppHostRefusal,
   mcpAppStyleVariables,
   mcpResourceBytes,
@@ -108,7 +107,12 @@ export function ThreadMcpApp(props: {
   const [height, setHeight] = useState(MCP_APP_INLINE_MAX_HEIGHT);
   const [documentKey, setDocumentKeyState] = useState(0);
   // The view keeps its first URL: a re-minted one would reload the app.
-  const [uri, setUri] = useState<string | null>(null);
+  const [page, setPage] = useState<{
+    uri: string;
+    documentAttachmentId: string | undefined;
+  } | null>(null);
+  const uri = page?.uri ?? null;
+  const documentAttachmentId = page?.documentAttachmentId;
   const [loaded, setLoaded] = useState(false);
   const [navigatedAway, setNavigatedAway] = useState(false);
   const [bridgeMissing, setBridgeMissing] = useState(false);
@@ -119,7 +123,7 @@ export function ThreadMcpApp(props: {
   if (!mcpAppReferencesEqual(app, props.app)) {
     setApp(props.app);
     setHeight(MCP_APP_INLINE_MAX_HEIGHT);
-    setUri(null);
+    setPage(null);
     setLoaded(false);
     setNavigatedAway(false);
     setBridgeMissing(false);
@@ -140,16 +144,27 @@ export function ThreadMcpApp(props: {
     systemColors: systemColorsActive,
     platform: Platform.OS,
   });
+  const definition = useEnvironmentQuery(
+    mcpAppEnvironment.toolInfoQuery({
+      environmentId: props.environmentId,
+      input: { threadId: props.threadId, itemId: props.itemId, name: app.tool },
+    }),
+  );
+  const toolDefinition = definition.data?.tool;
+  const documentId = definition.data?.documentAttachmentId;
+  const waitingForDocument =
+    app.tool === "showThread" && app.server === "plain" && !definition.data && !definition.error;
   const resource = {
     _tag: "attachment" as const,
-    attachmentId: app.attachmentId,
+    attachmentId: documentId ?? app.attachmentId,
     fileName: mcpAppFileName(app),
     mimeType: "text/html",
     disposition: "inline" as const,
     renderIntent: "mcp-app" as const,
   };
-  const asset = useAssetUrlState(props.environmentId, resource);
-  if (uri === null && asset._tag === "Success") setUri(asset.url);
+  const asset = useAssetUrlState(waitingForDocument ? null : props.environmentId, resource);
+  if (uri === null && asset._tag === "Success")
+    setPage({ uri: asset.url, documentAttachmentId: documentId });
   const [generation, setGeneration] = useState(0);
   const [crashed, setCrashed] = useState(false);
   const restart = () => {
@@ -160,7 +175,7 @@ export function ThreadMcpApp(props: {
     setLoaded(false);
     setHeight(MCP_APP_INLINE_MAX_HEIGHT);
     // Use the asset query's refreshed token when creating a replacement view.
-    if (asset._tag === "Success") setUri(asset.url);
+    if (asset._tag === "Success") setPage({ uri: asset.url, documentAttachmentId: documentId });
     setGeneration(1);
   };
   const [secret] = useState(uuidv4);
@@ -168,7 +183,7 @@ export function ThreadMcpApp(props: {
     setLoaded(false);
     setHeight(MCP_APP_INLINE_MAX_HEIGHT);
     setNavigatedAway(false);
-    if (asset._tag === "Success") setUri(asset.url);
+    if (asset._tag === "Success") setPage({ uri: asset.url, documentAttachmentId: documentId });
     setDocumentKeyState((value) => value + 1);
   };
   const returnedFromFullscreen = useEffectEvent(() => {
@@ -185,13 +200,6 @@ export function ThreadMcpApp(props: {
     environmentId: props.environmentId,
     input: { threadId: props.threadId, itemId: props.itemId, revision: props.revision },
   });
-  const toolInfo = useEnvironmentQuery(
-    mcpAppEnvironment.toolInfoQuery({
-      environmentId: props.environmentId,
-      input: { threadId: props.threadId, itemId: props.itemId, name: app.tool },
-    }),
-  );
-  const toolDefinition = toolInfo.data?.tool;
 
   const callTool = useAtomCommand(mcpAppEnvironment.callTool, { reportFailure: false });
   const toolInfoCommand = useAtomCommand(mcpAppEnvironment.toolInfo, { reportFailure: false });
@@ -210,6 +218,7 @@ export function ThreadMcpApp(props: {
     theme,
     props,
     asset,
+    documentId,
     callTool,
     toolInfo: toolInfoCommand,
     readResource,
@@ -268,7 +277,8 @@ export function ThreadMcpApp(props: {
       setHeight(MCP_APP_INLINE_MAX_HEIGHT);
       setNavigatedAway(false);
       const current = latest.current.asset;
-      if (current._tag === "Success") setUri(current.url);
+      if (current._tag === "Success")
+        setPage({ uri: current.url, documentAttachmentId: latest.current.documentId });
       setDocumentKeyState((value) => value + 1);
     };
     const scope = () => {
@@ -302,13 +312,6 @@ export function ThreadMcpApp(props: {
           : { toolInfo: { tool: current.toolDefinition } }),
       };
     };
-    const approveConnection = makeMcpAppConnectionApproval(() =>
-      confirm(
-        m(msg`Allow this saved app to read data from your current Plain account?`),
-        m(msg`T3 cannot verify who created this app. Only allow apps you trust.`),
-        m(msg({ context: "verb, confirm button" })`Allow`),
-      ),
-    );
     const documentHost: McpAppHost = makeMcpAppHost({
       app,
       hostVersion: Constants.expoConfig?.version ?? "0.0.0",
@@ -332,7 +335,6 @@ export function ThreadMcpApp(props: {
         if (info._tag !== "Success") throw commandFailure(info);
         if (!info.value.callable)
           throw new McpAppHostRefusal({ message: "This app cannot call that tool." });
-        if (info.value.requiresConnectionApproval) await approveConnection();
         if (
           !info.value.readOnly &&
           !(await confirm(
@@ -349,7 +351,7 @@ export function ThreadMcpApp(props: {
             ...input,
             name,
             arguments: args,
-            ...(info.value.requiresConnectionApproval ? { connectionApproved: true } : {}),
+            ...(documentAttachmentId ? { documentAttachmentId } : {}),
             ...(!info.value.readOnly ? { approved: true } : {}),
           },
         });

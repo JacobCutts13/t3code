@@ -6,7 +6,6 @@ import {
 } from "@t3tools/contracts";
 import {
   makeMcpAppHost,
-  makeMcpAppConnectionApproval,
   McpAppHostRefusal,
   mcpAppStyleVariables,
   mcpResourceBytes,
@@ -122,22 +121,40 @@ export function McpAppFrame(props: {
     };
   };
 
+  const definition = useEnvironmentQuery(
+    mcpAppEnvironment.toolInfoQuery({
+      environmentId: props.environmentId,
+      input: { threadId: props.threadId, itemId: props.itemId, name: app.tool },
+    }),
+  );
+  const toolDefinition = definition.data?.tool;
+  const documentId = definition.data?.documentAttachmentId;
+  const waitingForDocument =
+    app.tool === "showThread" && app.server === "plain" && !definition.data && !definition.error;
   const resource = {
     _tag: "attachment" as const,
-    attachmentId: app.attachmentId,
+    attachmentId: documentId ?? app.attachmentId,
     fileName: mcpAppFileName(app),
     mimeType: "text/html",
     disposition: "inline" as const,
     renderIntent: "mcp-app" as const,
   };
   // The frame keeps its first URL: a re-minted one would reload the app.
-  const [src, setSrc] = useState<string | null>(null);
-  const asset = useLongLivedAssetUrl(src === null ? props.environmentId : null, resource);
+  const [page, setPage] = useState<{
+    src: string;
+    documentAttachmentId: string | undefined;
+  } | null>(null);
+  const src = page?.src ?? null;
+  const documentAttachmentId = page?.documentAttachmentId;
+  const asset = useLongLivedAssetUrl(
+    src === null && !waitingForDocument ? props.environmentId : null,
+    resource,
+  );
   if (src === null && asset._tag === "Success") {
     // The app paints before `ui/initialize`, so it reads the initial scheme from its URL.
     const url = new URL(asset.url);
     url.searchParams.set(MCP_APP_COLOR_SCHEME_PARAM, theme.appearance);
-    setSrc(url.toString());
+    setPage({ src: url.toString(), documentAttachmentId: documentId });
   }
 
   const detail = useTurnItemDetail({
@@ -160,12 +177,7 @@ export function McpAppFrame(props: {
 
   const callTool = useAtomCommand(mcpAppEnvironment.callTool, { reportFailure: false });
   const toolInfo = useAtomCommand(mcpAppEnvironment.toolInfo, { reportFailure: false });
-  const toolDefinition = useEnvironmentQuery(
-    mcpAppEnvironment.toolInfoQuery({
-      environmentId: props.environmentId,
-      input: { threadId: props.threadId, itemId: props.itemId, name: app.tool },
-    }),
-  ).data?.tool;
+
   const readResource = useAtomCommand(mcpAppEnvironment.readResource, { reportFailure: false });
   const updateModelContext = useAtomCommand(mcpAppEnvironment.updateModelContext, {
     reportFailure: false,
@@ -297,13 +309,6 @@ export function McpAppFrame(props: {
       });
     };
 
-    const approveConnection = makeMcpAppConnectionApproval(() =>
-      ask(
-        m(
-          msg`Allow this saved app to read data from your current Plain account? T3 cannot verify who created this app. Only allow apps you trust.`,
-        ),
-      ),
-    );
     const host = makeMcpAppHost({
       app,
       hostVersion: APP_VERSION,
@@ -324,7 +329,6 @@ export function McpAppFrame(props: {
         if (info._tag !== "Success") throw commandFailure(info);
         if (!info.value.callable)
           throw new McpAppHostRefusal({ message: "This app cannot call that tool." });
-        if (info.value.requiresConnectionApproval) await approveConnection();
         if (!info.value.readOnly) {
           const approved = await ask(
             `${m(msg`Allow ${{ server: app.server }} to run ${{ tool: info.value.title ?? name }}?`)}\n${JSON.stringify(args, null, 2)}`,
@@ -337,7 +341,7 @@ export function McpAppFrame(props: {
             ...input,
             name,
             arguments: args,
-            ...(info.value.requiresConnectionApproval ? { connectionApproved: true } : {}),
+            ...(documentAttachmentId ? { documentAttachmentId } : {}),
             ...(!info.value.readOnly ? { approved: true } : {}),
           },
         });
@@ -466,7 +470,7 @@ export function McpAppFrame(props: {
   }, [toolCall, src, documentGeneration]);
 
   const reopen = () => {
-    setSrc(null);
+    setPage(null);
     setDocumentGeneration((value) => value + 1);
     setSessionError(null);
     setClosed(false);

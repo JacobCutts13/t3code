@@ -49,38 +49,53 @@ ask(3, "ui/update-model-context", { content: [{ type: "text", text: "note" }] })
 ${sizeChanged(777)}`;
 const REQUESTING_URL = `data:text/html,${encodeURIComponent(`<script>${HOST_REQUESTS}</script><iframe srcdoc="x"></iframe>`)}`;
 
-const asset = vi.hoisted(() => ({ html: "" }));
+const asset = vi.hoisted(() => ({ html: "", documentId: "", requestedId: "", calledId: "" }));
+vi.mock(import("~/state/query"), async (original) => ({
+  ...(await original()),
+  useEnvironmentQuery: (() => ({
+    data: asset.documentId ? { documentAttachmentId: asset.documentId } : null,
+  })) as never,
+}));
 const commands = vi.hoisted(() => ({ stopped: false, labels: [] as Array<string> }));
 const setup = (html: string) => {
   asset.html = html;
+  asset.documentId = asset.requestedId = asset.calledId = "";
   commands.labels = [];
   commands.stopped = false;
 };
 
 vi.mock(import("~/state/use-atom-command"), () => ({
-  useAtomCommand: ((command: { readonly label: string }) => async () => {
-    commands.labels.push(command.label);
-    if (commands.stopped && command.label.endsWith(":tool-info")) {
+  useAtomCommand: ((command: { readonly label: string }) =>
+    async ({ input }: { input: { documentAttachmentId?: string } }) => {
+      if (command.label.endsWith(":call-tool")) asset.calledId = input.documentAttachmentId ?? "";
+      commands.labels.push(command.label);
+      if (commands.stopped && command.label.endsWith(":tool-info")) {
+        return {
+          _tag: "Failure",
+          cause: Cause.fail(
+            new McpAppRequestError({
+              threadId: ThreadId.make("thread"),
+              reason: "session-stopped",
+            }),
+          ),
+        };
+      }
       return {
-        _tag: "Failure",
-        cause: Cause.fail(
-          new McpAppRequestError({ threadId: ThreadId.make("thread"), reason: "session-stopped" }),
-        ),
+        _tag: "Success",
+        value: { callable: true, readOnly: true, content: [], contents: [] },
       };
-    }
-    return {
-      _tag: "Success",
-      value: { callable: true, readOnly: true, content: [], contents: [] },
-    };
-  }) as never,
+    }) as never,
 }));
 
 vi.mock(import("~/assets/longLivedAssetUrls"), () => ({
-  useLongLivedAssetUrl: () => ({
-    _tag: "Success",
-    url: `data:text/html,${encodeURIComponent(asset.html)}`,
-    expiresAt: Date.now() + 60 * 60_000,
-  }),
+  useLongLivedAssetUrl: (_environmentId, resource) => {
+    if (resource._tag === "attachment") asset.requestedId = resource.attachmentId;
+    return {
+      _tag: "Success",
+      url: `data:text/html,${encodeURIComponent(asset.html)}`,
+      expiresAt: Date.now() + 60 * 60_000,
+    };
+  },
 }));
 
 import { McpAppFrame } from "./McpAppFrame";
@@ -195,6 +210,34 @@ describe("McpAppFrame", () => {
       .toBeInTheDocument();
     expect(screen.getByTitle("Demo app").query()).toBeNull();
     expect(commands.labels).toEqual([]);
+  });
+
+  it("loads the pinned Plain document and forwards its ID for reads without a dialog", async () => {
+    setup(
+      injectMcpAppDocumentBootstrap(
+        `<script>${HOST_REQUESTS.replace('name: "list"', 'name: "graphql"')}</script>`,
+      ),
+    );
+    asset.documentId = "pinned";
+    await using screen = await render(
+      <McpAppFrame
+        environmentId={EnvironmentId.make("environment")}
+        threadId={ThreadId.make("thread")}
+        conversationThreadId={ThreadId.make("thread")}
+        itemId={TurnItemId.make("item")}
+        revision="1"
+        app={{
+          attachmentId: "attachment",
+          server: "plain",
+          tool: "showThread",
+          resourceUri: "ui://plain/thread",
+        }}
+        onSendMessage={undefined}
+      />,
+    );
+    await expect.element(screen.getByTitle("plain app")).toBeInTheDocument();
+    await vi.waitFor(() => expect(asset.calledId).toBe("pinned"));
+    expect(asset.requestedId).toBe("pinned");
   });
 
   it("reconnects an app after its provider session resumes", async () => {

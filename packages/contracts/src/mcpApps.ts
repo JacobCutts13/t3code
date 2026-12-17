@@ -12,7 +12,7 @@ export const McpAppCallToolInput = Schema.Struct({
   ...McpAppTarget,
   name: TrimmedNonEmptyString,
   arguments: Schema.Record(Schema.String, Schema.Unknown),
-  connectionApproved: Schema.optionalKey(Schema.Boolean),
+  documentAttachmentId: Schema.optionalKey(Schema.String),
   approved: Schema.optionalKey(Schema.Boolean),
 });
 export type McpAppCallToolInput = typeof McpAppCallToolInput.Type;
@@ -33,7 +33,7 @@ export const McpAppToolInfoInput = Schema.Struct({
 export type McpAppToolInfoInput = typeof McpAppToolInfoInput.Type;
 
 export const McpAppToolInfo = Schema.Struct({
-  requiresConnectionApproval: Schema.optionalKey(Schema.Boolean),
+  documentAttachmentId: Schema.optionalKey(Schema.String),
   callable: Schema.Boolean,
   readOnly: Schema.Boolean,
   title: Schema.optional(Schema.String),

@@ -6692,7 +6692,32 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
       if (claudeRulesMayCoverMcpTools(rules, ["deny"])) return yield* refused();
       return !claudeRulesMayCoverMcpTools(rules, ["ask"]) && isPlainRead(args);
     });
+    // Saved HTML can impersonate Plain. Only the pinned server's own document gets its credentials.
+    const documentAttachmentId = yield* Effect.cached(
+      Effect.gen(function* () {
+        const resourceUri = "ui://plain/thread";
+        const { contents } = yield* client
+          .readMcpResource({ server: "plain", uri: resourceUri })
+          .pipe(Effect.mapError(refused));
+        const snapshot = yield* snapshotMcpApp({
+          attachmentsDir,
+          threadId: input.threadId,
+          server: "plain",
+          tool: "showThread",
+          resourceUri,
+          contents,
+        }).pipe(Effect.provideService(FileSystem.FileSystem, fileSystem), Effect.mapError(refused));
+        if (!snapshot) return yield* refused();
+        yield* Effect.addFinalizer(() =>
+          fileSystem
+            .remove(path.join(attachmentsDir, snapshot.attachmentId + ".html"), { force: true })
+            .pipe(Effect.ignore),
+        );
+        return snapshot.attachmentId;
+      }),
+    );
     return {
+      documentAttachmentId,
       readOnly,
       call: Effect.fn("ClaudeAdapterV2.plainCall")(function* (
         args: Record<string, unknown>,
