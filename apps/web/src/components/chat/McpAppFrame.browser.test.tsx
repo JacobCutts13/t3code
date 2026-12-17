@@ -1,4 +1,5 @@
-import { EnvironmentId, ThreadId, TurnItemId } from "@t3tools/contracts";
+import * as Cause from "effect/Cause";
+import { McpAppRequestError, EnvironmentId, ThreadId, TurnItemId } from "@t3tools/contracts";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { userEvent } from "vite-plus/test/browser";
 
@@ -49,15 +50,24 @@ ${sizeChanged(777)}`;
 const REQUESTING_URL = `data:text/html,${encodeURIComponent(`<script>${HOST_REQUESTS}</script><iframe srcdoc="x"></iframe>`)}`;
 
 const asset = vi.hoisted(() => ({ html: "" }));
-const commands = vi.hoisted(() => ({ labels: [] as Array<string> }));
+const commands = vi.hoisted(() => ({ stopped: false, labels: [] as Array<string> }));
 const setup = (html: string) => {
   asset.html = html;
   commands.labels = [];
+  commands.stopped = false;
 };
 
 vi.mock(import("~/state/use-atom-command"), () => ({
   useAtomCommand: ((command: { readonly label: string }) => async () => {
     commands.labels.push(command.label);
+    if (commands.stopped && command.label.endsWith(":tool-info")) {
+      return {
+        _tag: "Failure",
+        cause: Cause.fail(
+          new McpAppRequestError({ threadId: ThreadId.make("thread"), reason: "session-stopped" }),
+        ),
+      };
+    }
     return {
       _tag: "Success",
       value: { callable: true, readOnly: true, content: [], contents: [] },
@@ -187,8 +197,9 @@ describe("McpAppFrame", () => {
     expect(commands.labels).toEqual([]);
   });
 
-  it("answers an app whose document carries the bootstrap", async () => {
+  it("reconnects an app after its provider session resumes", async () => {
     setup(injectMcpAppDocumentBootstrap(`<script>${HOST_REQUESTS}</script>`));
+    commands.stopped = true;
     await using screen = await render(
       <McpAppFrame
         environmentId={EnvironmentId.make("environment")}
@@ -205,6 +216,12 @@ describe("McpAppFrame", () => {
         onSendMessage={undefined}
       />,
     );
+    await expect.element(screen.getByText(/thread is not running/)).toBeInTheDocument();
+    expect(commands.labels).not.toContain("environment-command:mcp-apps:call-tool");
+    commands.stopped = false;
+    commands.labels = [];
+    await userEvent.click(screen.getByRole("button", { name: "Retry" }));
+    await expect.element(screen.getByText(/thread is not running/)).not.toBeInTheDocument();
     const frame = screen.getByTitle("Demo app").element() as HTMLIFrameElement;
     await expect.element(frame.parentElement!.parentElement!).toHaveStyle({ height: "777px" });
     await vi.waitFor(() =>

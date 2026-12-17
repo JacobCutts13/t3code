@@ -83,6 +83,7 @@ import {
   claudeMcpToolNamePart,
   claudeMcpToolPrefix,
   MCP_APP_OUTPUT_KEY,
+  mcpAppToolCallableByApp,
   mcpAppToolResourceUri,
 } from "@t3tools/shared/mcpApp";
 import { AgentScope } from "@t3tools/shared/AgentScope";
@@ -136,6 +137,7 @@ import {
   type ProviderApprovalOption,
   type ProviderApprovalPushHooks,
   ProviderDriverKind,
+  ProviderSessionId,
   type ProviderInstanceId,
   type ProviderRuntimeModeLimitReason,
   type ProviderRequestKind,
@@ -148,6 +150,7 @@ import {
   isDelegatedAppThread,
 } from "@t3tools/contracts";
 
+import { parse } from "graphql/language/parser.js";
 import { FILE_HEADERS_ONLY, formatPatch, structuredPatch } from "diff";
 // @effect-diagnostics-next-line nodeBuiltinImport:off -- A synchronous digest inside the pure note filter.
 import * as NodeCrypto from "node:crypto";
@@ -1899,16 +1902,19 @@ export const layerQueryRunner: Layer.Layer<
         spawnedProcess = child;
         // A spawn that fails emits only "error".
         const releaseAgent = portDiscovery.trackAgent();
-        child.once("exit", releaseAgent);
         child.on("error", releaseAgent);
         processExited = child.exitCode !== null || child.signalCode != null;
         processExit = new Promise<void>((resolve) => {
-          if (processExited) resolve();
-          else
-            child.once("exit", () => {
-              processExited = true;
-              resolve();
-            });
+          if (processExited) {
+            releaseAgent();
+            resolve();
+            return;
+          }
+          child.once("exit", () => {
+            processExited = true;
+            releaseAgent();
+            resolve();
+          });
         });
         return child;
       };
@@ -6376,6 +6382,32 @@ export interface ClaudeAdapterV2Options {
   readonly installationGate?: ProviderInstallationGate.ProviderInstallationGate["Service"];
 }
 
+const plainServer = { type: "http", url: "https://mcp.plain.com/mcp" } as const;
+const decodePlainProfile = Schema.decodeUnknownOption(
+  Schema.fromJsonString(
+    Schema.Struct({
+      mcpServers: Schema.Struct({
+        plain: Schema.Struct({
+          type: Schema.Literal(plainServer.type),
+          url: Schema.Literal(plainServer.url),
+        }),
+      }),
+    }),
+  ),
+);
+
+function isPlainRead(args: Record<string, unknown>): boolean {
+  if (typeof args.query !== "string") return false;
+  try {
+    const operations = parse(args.query, { noLocation: true, maxTokens: 50000 }).definitions.filter(
+      (definition) => definition.kind === "OperationDefinition",
+    );
+    return operations.length === 1 && operations[0]?.operation === "query";
+  } catch {
+    return false;
+  }
+}
+
 export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
   adapterOptions: ClaudeAdapterV2Options,
 ) {
@@ -6599,7 +6631,95 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
   const mcpSignInKey = (nativeThreadId: string, server: string) =>
     `${nativeThreadId}\u0000${server}`;
 
+  const profile = path.join(
+    adapterOptions.environment.CLAUDE_CONFIG_DIR || (yield* HostProcess.HomeDirectory),
+    ".claude.json",
+  );
+  // Plain only advertises graphql to hosts that negotiate the Apps extension. Claude's
+  // model-facing catalog omits it, but its control channel can call it without a turn.
+  const openPlainThread: ProviderAdapter.OpenMcpAppTool = Effect.fn(
+    "ClaudeAdapterV2.openMcpAppTool",
+  )(function* (input) {
+    const refused = () =>
+      new ProviderAdapter.ProviderAdapterProtocolError({
+        driver: CLAUDE_PROVIDER,
+        detail: "Plain app request unavailable or disallowed",
+      });
+    const config = yield* fileSystem.readFileString(profile).pipe(Effect.mapError(refused));
+    if (Option.isNone(decodePlainProfile(config))) return yield* refused();
+    const sessionId = yield* queryRunner.allocateSessionId.pipe(Effect.mapError(refused));
+    const open = queryRunner.open({
+      threadId: input.threadId,
+      providerSessionId: ProviderSessionId.make(sessionId),
+      options: {
+        sessionId,
+        cwd: input.cwd,
+        persistSession: false,
+        model: "default",
+        tools: [],
+        permissionMode: "default",
+        settingSources: ["user", "project", "local"],
+        settings: { disableAllHooks: true },
+        strictMcpConfig: true,
+        mcpServers: { plain: plainServer },
+        pathToClaudeCodeExecutable: adapterOptions.settings.binaryPath,
+        env: { ...adapterOptions.environment, ENABLE_CLAUDEAI_MCP_SERVERS: "false" },
+      },
+    });
+    const client = yield* Effect.acquireRelease(
+      (adapterOptions.installationGate?.execute(adapterOptions.instanceId, open) ?? open).pipe(
+        Effect.mapError(refused),
+      ),
+      (client) => client.close.pipe(Effect.ignore),
+    );
+    const statuses = yield* client.mcpServerStatus.pipe(Effect.mapError(refused));
+    const tools = statuses.find(
+      (status) => status.name === "plain" && status.status === "connected",
+    )?.tools;
+    if (
+      !tools?.some(
+        (tool) =>
+          tool.name === "showThread" && mcpAppToolResourceUri(tool._meta) === "ui://plain/thread",
+      ) ||
+      tools.some((tool) => tool.name === "graphql" && !mcpAppToolCallableByApp(tool._meta)) ||
+      claudeMcpServerPrefixOverlaps(statuses, "plain")
+    )
+      return yield* refused();
+    const readOnly = Effect.fn("ClaudeAdapterV2.plainReadOnly")(function* (
+      args: Record<string, unknown>,
+    ) {
+      const rules = yield* client.listPermissionRules.pipe(Effect.mapError(refused));
+      if (claudeRulesMayCoverMcpTools(rules, ["deny"])) return yield* refused();
+      return !claudeRulesMayCoverMcpTools(rules, ["ask"]) && isPlainRead(args);
+    });
+    return {
+      readOnly,
+      call: Effect.fn("ClaudeAdapterV2.plainCall")(function* (
+        args: Record<string, unknown>,
+        approved: boolean,
+      ) {
+        if (!(yield* readOnly(args)) && !approved) return yield* refused();
+        return claudeMcpCallToolResult(
+          yield* client
+            .callMcpTool({
+              tool: claudeMcpToolName("plain", "graphql"),
+              arguments: args,
+            })
+            .pipe(Effect.mapError(refused)),
+        );
+      }),
+    };
+  });
+
   return ProviderAdapter.ProviderAdapterV2.of({
+    mcpAppTool: ({ server, tool, resourceUri, name }) =>
+      adapterOptions.settings.enabled &&
+      server === "plain" &&
+      tool === "showThread" &&
+      resourceUri === "ui://plain/thread" &&
+      name === "graphql"
+        ? openPlainThread
+        : undefined,
     instanceId: adapterOptions.instanceId,
     driver: CLAUDE_PROVIDER,
     getCapabilities: Effect.fn("ClaudeAdapterV2.getCapabilities")(function () {

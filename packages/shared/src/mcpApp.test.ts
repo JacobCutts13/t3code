@@ -252,9 +252,9 @@ describe("mcpAppFromToolItem", () => {
 
 describe("MCP App cookie bootstrap", () => {
   const vendor = `<script>document.cookie.split(";");document.cookie="analytics=1";document.root="rendered";</script>`;
-  const execute = (html: string, document: object) => {
+  const execute = (html: string, document: object, window = {}) => {
     for (const script of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) {
-      NodeVM.runInNewContext(script[1]!, { document });
+      NodeVM.runInNewContext(script[1]!, { document, window });
     }
   };
 
@@ -288,6 +288,27 @@ describe("MCP App cookie bootstrap", () => {
     expect(document.cookie).toBe("");
     expect(() => document.indexedDB).toThrow(blocked);
     expect(() => Reflect.get(prototype, "cookie")).toThrow(blocked);
+  });
+
+  it("keeps blocked web storage local to each document and leaves accessible storage alone", () => {
+    const html = injectMcpAppCookieBootstrap(`<script>
+      document.before = window.localStorage.getItem("theme");
+      window.localStorage.setItem("theme", "dark");
+      document.after = window.localStorage.getItem("theme");
+    </script>`);
+    const sessionStorage = {};
+    for (let index = 0; index < 2; index++) {
+      const window = Object.defineProperty({ sessionStorage }, "localStorage", {
+        configurable: true,
+        get() {
+          throw new DOMException("Opaque origin", "SecurityError");
+        },
+      });
+      const document = {};
+      execute(html, document, window);
+      expect(document).toEqual({ before: null, after: "dark" });
+      expect(window.sessionStorage).toBe(sessionStorage);
+    }
   });
 
   it("leaves other cookie failures unchanged", () => {

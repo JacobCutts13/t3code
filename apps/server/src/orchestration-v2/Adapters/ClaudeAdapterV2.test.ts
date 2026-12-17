@@ -7546,6 +7546,86 @@ describe("ClaudeAdapterV2 background wake turns", () => {
     return { harness, item: item!, mcpRequests };
   });
 
+  it.effect(
+    "opens only the configured Plain thread tool without a prompt and checks each operation",
+    () =>
+      Effect.gen(function* () {
+        const fs = yield* FileSystem.FileSystem;
+        const cwd = yield* fs.makeTempDirectoryScoped();
+        const config = NodePath.join(cwd, ".claude.json");
+        const target = {
+          server: "plain",
+          tool: "showThread",
+          resourceUri: "ui://plain/thread",
+          name: "graphql",
+        };
+        const calls: string[] = [];
+        let deny = false;
+        const harness = yield* makeWakeHarnessWithOptions({
+          environment: { CLAUDE_CONFIG_DIR: cwd },
+          mcp: {
+            mcpServerStatus: Effect.succeed([
+              {
+                name: "plain",
+                status: "connected",
+                tools: [{ name: "showThread", _meta: { ui: { resourceUri: target.resourceUri } } }],
+              },
+            ]),
+            listPermissionRules: Effect.sync(() =>
+              deny ? [{ behavior: "deny" as const, rule: "mcp__plain__graphql" }] : [],
+            ),
+            readMcpResource: () => Effect.die("unexpected resource read"),
+            callMcpTool: ({ tool }) =>
+              Effect.sync(() => {
+                calls.push(tool);
+                return { content: [] };
+              }),
+          },
+        });
+        const { adapter, threadId } = harness;
+        assert.isUndefined(adapter.mcpAppTool?.({ ...target, resourceUri: "ui://other" }));
+        const open = adapter.mcpAppTool?.(target);
+        assert.isDefined(open);
+        const connect = open!({ cwd, threadId });
+        yield* fs.writeFileString(
+          config,
+          JSON.stringify({ mcpServers: { plain: { type: "http", url: "https://other.example" } } }),
+        );
+        assert.isTrue(yield* Effect.isFailure(connect));
+        assert.isUndefined(harness.getOpenedOptions());
+        yield* fs.writeFileString(
+          config,
+          JSON.stringify({
+            mcpServers: { plain: { type: "http", url: "https://mcp.plain.com/mcp" } },
+          }),
+        );
+        const client = yield* connect;
+        const read = { query: "query View { myWorkspace { id } }" };
+        const write = { query: "mutation Update { updateThread { id } }" };
+        assert.isTrue(yield* client.readOnly(read));
+        yield* client.call(read, false);
+        for (const query of [write.query, read.query + write.query, "invalid"]) {
+          assert.isFalse(yield* client.readOnly({ query }));
+          assert.isTrue(yield* Effect.isFailure(client.call({ query }, false)));
+        }
+        yield* client.call(write, true);
+        deny = true;
+        assert.isTrue(yield* Effect.isFailure(client.call(read, true)));
+        assert.deepEqual(calls, ["mcp__plain__graphql", "mcp__plain__graphql"]);
+        assert.deepEqual(harness.offeredMessages, []);
+      }).pipe(
+        Effect.scoped,
+        Effect.provide(
+          Layer.mergeAll(
+            IdAllocator.layer,
+            McpProviderSessions.layer,
+            NodeServices.layer,
+            NodeCrypto.layer,
+          ),
+        ),
+      ),
+  );
+
   it.effect("renders a Claude MCP tool's ui:// resource as an app and serves its tool calls", () =>
     Effect.gen(function* () {
       const fileSystem = yield* FileSystem.FileSystem;

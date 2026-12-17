@@ -13,7 +13,10 @@ import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
+import { TestClock } from "effect/testing";
 
+import * as ProjectStore from "../orchestration-v2/ProjectStore.ts";
+import * as ProviderAdapterRegistry from "../orchestration-v2/ProviderAdapterRegistry.ts";
 import * as Orchestrator from "../orchestration-v2/Orchestrator.ts";
 import * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
 import * as ProviderSessionManager from "../orchestration-v2/ProviderSessionManager.ts";
@@ -35,7 +38,7 @@ const deepParent = (id: ThreadId): ThreadId | null => {
   return depth === 1 ? threadId : deepForkId(depth - 1);
 };
 
-const appItem = (output: unknown): OrchestrationV2TurnItem => ({
+const appItem = (output: unknown, toolName = "weather.get_weather"): OrchestrationV2TurnItem => ({
   id: itemId,
   threadId,
   runId: null,
@@ -51,7 +54,7 @@ const appItem = (output: unknown): OrchestrationV2TurnItem => ({
   completedAt: null,
   updatedAt: DateTime.makeUnsafe(0),
   type: "dynamic_tool",
-  toolName: "weather.get_weather",
+  toolName,
   input: {},
   output,
 });
@@ -69,10 +72,18 @@ function makeLayer(input: {
   readonly item: OrchestrationV2TurnItem | null;
   readonly mcpApps?: ProviderAdapter.ProviderAdapterV2McpApps;
   readonly live?: boolean;
+  readonly open?: ProviderAdapter.OpenMcpAppTool;
 }) {
   return McpAppRequests.layer.pipe(
     Layer.provide(
       Layer.mergeAll(
+        Layer.mock(ProjectStore.ProjectStoreV2)({}),
+        Layer.mock(ProviderAdapterRegistry.ProviderAdapterRegistryV2)({
+          get: () =>
+            Effect.succeed({
+              mcpAppTool: ({ name }) => (name === "graphql" ? input.open : undefined),
+            } as ProviderAdapter.ProviderAdapterV2["Service"]),
+        }),
         Layer.mock(McpAppModelContext.McpAppModelContext)({
           set: (entry) =>
             Effect.sync(() => {
@@ -88,6 +99,7 @@ function makeLayer(input: {
           getThreadRecords: (id: ThreadId) =>
             Effect.succeed({
               thread: {
+                worktreePath: "/project",
                 lineage:
                   deepParent(id) !== null
                     ? {
@@ -188,6 +200,98 @@ describe("McpAppRequests", () => {
       }
       assert.equal(calls.length, before);
     }).pipe(Effect.provide(makeLayer({ item: appItem({ t3McpApp: app }), mcpApps }))),
+  );
+
+  it.effect("respects live tool visibility before considering a separate connection", () =>
+    Effect.gen(function* () {
+      const requests = yield* McpAppRequests.McpAppRequests;
+      const input = { threadId, itemId, name: "graphql", arguments: {} };
+      assert.isFalse((yield* requests.toolInfo(input)).callable);
+      assert.equal(
+        yield* reason(requests.callTool({ ...input, connectionApproved: true })),
+        "tool-not-callable",
+      );
+    }).pipe(
+      Effect.provide(
+        makeLayer({
+          item: appItem({ t3McpApp: app }),
+          mcpApps: {
+            ...mcpApps,
+            listTools: () =>
+              Effect.succeed([
+                {
+                  name: "graphql",
+                  inputSchema: { type: "object" },
+                  _meta: { ui: { visibility: ["model"] } },
+                },
+              ]),
+          },
+          open: () => Effect.die("unexpected fallback"),
+        }),
+      ),
+    ),
+  );
+
+  it.effect(
+    "shares an approved connection across a saved Plain card's reads without exposing other tools",
+    () => {
+      let opens = 0;
+      let closes = 0;
+      const plain = {
+        ...app,
+        server: "plain",
+        tool: "showThread",
+        resourceUri: "ui://plain/thread",
+      };
+      return Effect.gen(function* () {
+        const requests = yield* McpAppRequests.McpAppRequests;
+        const input = {
+          threadId,
+          itemId,
+          name: "graphql",
+          connectionApproved: true,
+          arguments: { query: "{ myWorkspace { id } }" },
+        };
+        const info = yield* requests.toolInfo(input);
+        assert.isTrue(info.readOnly);
+        assert.isTrue(info.requiresConnectionApproval);
+        assert.equal(
+          yield* reason(requests.callTool({ ...input, connectionApproved: false, approved: true })),
+          "tool-not-callable",
+        );
+        assert.deepEqual((yield* requests.callTool(input)).content, []);
+        assert.equal(opens, 1);
+        assert.equal(closes, 0);
+        yield* TestClock.adjust("31 seconds");
+        assert.equal(closes, 1);
+        yield* requests.callTool(input);
+        assert.equal(opens, 2);
+        assert.equal(
+          yield* reason(requests.callTool({ ...input, name: "other" })),
+          "session-stopped",
+        );
+      }).pipe(
+        Effect.provide(
+          makeLayer({
+            item: appItem({ t3McpApp: plain }, "mcp__plain__showThread"),
+            live: false,
+            open: () =>
+              Effect.gen(function* () {
+                opens++;
+                yield* Effect.addFinalizer(() =>
+                  Effect.sync(() => {
+                    closes++;
+                  }),
+                );
+                return {
+                  readOnly: () => Effect.succeed(true),
+                  call: () => Effect.succeed({ content: [] }),
+                };
+              }),
+          }),
+        ),
+      );
+    },
   );
 
   it.effect("reports a provider whose process has stopped as a stopped session", () =>

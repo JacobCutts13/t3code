@@ -577,3 +577,12 @@ export function mcpAppStyleVariables(
   }
   return variables;
 }
+
+// A saved document's server name alone cannot establish its origin. Scope consent to one mount.
+export function makeMcpAppConnectionApproval(ask: () => Promise<boolean>) {
+  let decision: Promise<boolean> | undefined;
+  return async () => {
+    decision ??= ask();
+    if (!(await decision)) throw new McpAppHostRefusal({ message: "Declined by the user." });
+  };
+}

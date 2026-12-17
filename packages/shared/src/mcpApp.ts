@@ -240,9 +240,31 @@ export function injectMcpAppThemeBootstrap(html: string): string {
     : `<!doctype html>${script}${html}`;
 }
 
-/** Opaque documents throw on cookie reads; analytics startup often expects an empty string instead. */
+/** Opaque frames have no origin storage. Keep preferences in this document only. */
 export function injectMcpAppCookieBootstrap(html: string): string {
-  const bootstrap = `<script>(function(){try{void document.cookie;}catch(error){if(error&&error.name==="SecurityError"){Object.defineProperty(document,"cookie",{configurable:true,get:function(){return "";},set:function(){}});}}})();</script>`;
+  const bootstrap = `<script>
+(() => {
+  try { void document.cookie; } catch (error) {
+    if (error?.name === "SecurityError") {
+      Object.defineProperty(document, "cookie", { configurable: true, get() { return ""; }, set() {} });
+    }
+  }
+  for (const name of ["localStorage", "sessionStorage"]) {
+    try { void window[name]; } catch (error) {
+      if (error?.name !== "SecurityError") continue;
+      const entries = new Map();
+      Object.defineProperty(window, name, { configurable: true, value: {
+        get length() { return entries.size; },
+        key: index => Array.from(entries.keys())[index] ?? null,
+        getItem: key => entries.get(String(key)) ?? null,
+        setItem(key, value) { entries.set(String(key), String(value)); },
+        removeItem(key) { entries.delete(String(key)); },
+        clear() { entries.clear(); }
+      }});
+    }
+  }
+})();
+</script>`;
   // Preserve captured CSP ahead of executable code, including this bootstrap.
   const prefix =
     /^(?:\uFEFF?\s*<!doctype[^>]*>\s*)?(?:<meta http-equiv="Content-Security-Policy" content="[^"]*">)?/i.exec(

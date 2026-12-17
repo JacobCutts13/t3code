@@ -732,6 +732,21 @@ export interface ProviderAdapterV2McpCallToolResult {
   readonly _meta?: unknown;
 }
 
+export type OpenMcpAppTool = (input: {
+  readonly threadId: ThreadId;
+  readonly cwd: string;
+}) => Effect.Effect<McpAppToolConnection, ProviderAdapterV2Error, Scope.Scope>;
+
+export interface McpAppToolConnection {
+  readonly readOnly: (
+    args: Record<string, unknown>,
+  ) => Effect.Effect<boolean, ProviderAdapterV2Error>;
+  readonly call: (
+    args: Record<string, unknown>,
+    approved: boolean,
+  ) => Effect.Effect<ProviderAdapterV2McpCallToolResult, ProviderAdapterV2Error>;
+}
+
 export interface ProviderAdapterV2McpApps {
   readonly listTools: (input: {
     readonly providerThread: OrchestrationV2ProviderThread;
@@ -927,6 +942,13 @@ export class ProviderAdapterV2 extends Context.Service<
     readonly planSelectionTransition: (
       input: ProviderSelectionTransitionInput,
     ) => Effect.Effect<ProviderSelectionTransitionPlan, ProviderAdapterV2Error>;
+    /** A scoped, prompt-free connection for an app tool independent of the conversation. */
+    readonly mcpAppTool?: (input: {
+      readonly server: string;
+      readonly tool: string;
+      readonly resourceUri: string;
+      readonly name: string;
+    }) => OpenMcpAppTool | undefined;
     readonly openSession: (
       input: ProviderAdapterV2OpenSessionInput,
     ) => Effect.Effect<ProviderAdapterV2SessionRuntime, ProviderAdapterV2Error, Scope.Scope>;

@@ -4,6 +4,7 @@ import * as Dialog from "../../components/ui/Dialog";
 import type { EnvironmentId, ThreadId, TurnItemId } from "@t3tools/contracts";
 import {
   makeMcpAppHost,
+  makeMcpAppConnectionApproval,
   McpAppHostRefusal,
   mcpAppStyleVariables,
   mcpResourceBytes,
@@ -301,6 +302,13 @@ export function ThreadMcpApp(props: {
           : { toolInfo: { tool: current.toolDefinition } }),
       };
     };
+    const approveConnection = makeMcpAppConnectionApproval(() =>
+      confirm(
+        m(msg`Allow this saved app to read data from your current Plain account?`),
+        m(msg`T3 cannot verify who created this app. Only allow apps you trust.`),
+        m(msg({ context: "verb, confirm button" })`Allow`),
+      ),
+    );
     const documentHost: McpAppHost = makeMcpAppHost({
       app,
       hostVersion: Constants.expoConfig?.version ?? "0.0.0",
@@ -311,10 +319,20 @@ export function ThreadMcpApp(props: {
       hostContext,
       callTool: async ({ name, arguments: args }) => {
         const { environmentId, input } = scope();
-        const info = await latest.current.toolInfo({ environmentId, input: { ...input, name } });
+        const info = await latest.current.toolInfo({
+          environmentId,
+          input: {
+            ...input,
+            name,
+            ...(name === "graphql" && typeof args.query === "string"
+              ? { arguments: { query: args.query } }
+              : {}),
+          },
+        });
         if (info._tag !== "Success") throw commandFailure(info);
         if (!info.value.callable)
           throw new McpAppHostRefusal({ message: "This app cannot call that tool." });
+        if (info.value.requiresConnectionApproval) await approveConnection();
         if (
           !info.value.readOnly &&
           !(await confirm(
@@ -327,7 +345,13 @@ export function ThreadMcpApp(props: {
         }
         const result = await latest.current.callTool({
           environmentId,
-          input: { ...input, name, arguments: args },
+          input: {
+            ...input,
+            name,
+            arguments: args,
+            ...(info.value.requiresConnectionApproval ? { connectionApproved: true } : {}),
+            ...(!info.value.readOnly ? { approved: true } : {}),
+          },
         });
         if (result._tag !== "Success") throw commandFailure(result);
         return result.value;

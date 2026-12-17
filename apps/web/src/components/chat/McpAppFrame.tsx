@@ -1,6 +1,12 @@
-import type { EnvironmentId, ThreadId, TurnItemId } from "@t3tools/contracts";
+import {
+  McpAppRequestError,
+  type EnvironmentId,
+  type ThreadId,
+  type TurnItemId,
+} from "@t3tools/contracts";
 import {
   makeMcpAppHost,
+  makeMcpAppConnectionApproval,
   McpAppHostRefusal,
   mcpAppStyleVariables,
   mcpResourceBytes,
@@ -19,6 +25,7 @@ import {
   mcpAppFileName,
   type McpAppReference,
 } from "@t3tools/shared/mcpApp";
+import * as Schema from "effect/Schema";
 import { msg, T, useGT, Var } from "gt-react";
 import { Minimize2Icon } from "lucide-react";
 import { useEffect, useRef, useState, type FocusEvent, type ToggleEvent } from "react";
@@ -41,15 +48,7 @@ import { observeResize } from "~/lib/observeResize";
 import { attachMcpAppDocumentLink } from "./mcpAppDocumentLink";
 import { useNativeTitlebarHeight } from "~/lib/windowControlsOverlay";
 
-const commandFailure = (result: {
-  readonly cause: Parameters<typeof squashAtomCommandFailure>[0]["cause"];
-}) => {
-  const error = squashAtomCommandFailure(result);
-  return new McpAppHostRefusal({
-    message:
-      error instanceof Error && error.message.trim() !== "" ? error.message : "Request failed.",
-  });
-};
+const isMcpAppRequestError = Schema.is(McpAppRequestError);
 
 const fullscreenSupported =
   typeof HTMLElement !== "undefined" && "popover" in HTMLElement.prototype;
@@ -103,6 +102,7 @@ export function McpAppFrame(props: {
   const [navigatedAway, setNavigatedAway] = useState(false);
   const [bridgeMissing, setBridgeMissing] = useState(false);
   const [displayMode, setDisplayMode] = useState<McpAppDisplayMode>("inline");
+  const [sessionError, setSessionError] = useState<string | null>(null);
   const [closed, setClosed] = useState(false);
   const [documentGeneration, setDocumentGeneration] = useState(0);
   // Closing and reopening replaces the box, which re-attaches this.
@@ -280,6 +280,30 @@ export function McpAppFrame(props: {
       (data) => host.receive(data),
       () => setBridgeMissing(true),
     );
+    const commandFailure = (result: {
+      readonly cause: Parameters<typeof squashAtomCommandFailure>[0]["cause"];
+    }) => {
+      const error = squashAtomCommandFailure(result);
+      if (
+        frameRef.current === frame &&
+        isMcpAppRequestError(error) &&
+        error.reason === "session-stopped"
+      ) {
+        setSessionError(error.message);
+      }
+      return new McpAppHostRefusal({
+        message:
+          error instanceof Error && error.message.trim() !== "" ? error.message : "Request failed.",
+      });
+    };
+
+    const approveConnection = makeMcpAppConnectionApproval(() =>
+      ask(
+        m(
+          msg`Allow this saved app to read data from your current Plain account? T3 cannot verify who created this app. Only allow apps you trust.`,
+        ),
+      ),
+    );
     const host = makeMcpAppHost({
       app,
       hostVersion: APP_VERSION,
@@ -287,10 +311,20 @@ export function McpAppFrame(props: {
       hostContext,
       callTool: async ({ name, arguments: args }) => {
         const { environmentId, input } = scope();
-        const info = await readLive().toolInfo({ environmentId, input: { ...input, name } });
+        const info = await readLive().toolInfo({
+          environmentId,
+          input: {
+            ...input,
+            name,
+            ...(name === "graphql" && typeof args.query === "string"
+              ? { arguments: { query: args.query } }
+              : {}),
+          },
+        });
         if (info._tag !== "Success") throw commandFailure(info);
         if (!info.value.callable)
           throw new McpAppHostRefusal({ message: "This app cannot call that tool." });
+        if (info.value.requiresConnectionApproval) await approveConnection();
         if (!info.value.readOnly) {
           const approved = await ask(
             `${m(msg`Allow ${{ server: app.server }} to run ${{ tool: info.value.title ?? name }}?`)}\n${JSON.stringify(args, null, 2)}`,
@@ -299,7 +333,13 @@ export function McpAppFrame(props: {
         }
         const result = await readLive().callTool({
           environmentId,
-          input: { ...input, name, arguments: args },
+          input: {
+            ...input,
+            name,
+            arguments: args,
+            ...(info.value.requiresConnectionApproval ? { connectionApproved: true } : {}),
+            ...(!info.value.readOnly ? { approved: true } : {}),
+          },
         });
         if (result._tag !== "Success") throw commandFailure(result);
         return result.value;
@@ -425,6 +465,13 @@ export function McpAppFrame(props: {
     // oxlint-disable-next-line react/exhaustive-effect-dependencies -- Each new document needs the call.
   }, [toolCall, src, documentGeneration]);
 
+  const reopen = () => {
+    setSrc(null);
+    setDocumentGeneration((value) => value + 1);
+    setSessionError(null);
+    setClosed(false);
+  };
+
   if (closed) {
     return (
       <div className="flex items-center justify-between gap-2 rounded-lg border border-border px-3 py-2 text-muted-foreground text-xs">
@@ -433,15 +480,7 @@ export function McpAppFrame(props: {
             The <Var>{app.server}</Var> app was closed
           </T>
         </span>
-        <Button
-          size="xs"
-          variant="ghost"
-          onClick={() => {
-            setSrc(null);
-            setDocumentGeneration((value) => value + 1);
-            setClosed(false);
-          }}
-        >
+        <Button size="xs" variant="ghost" onClick={reopen}>
           <T>Show app</T>
         </Button>
       </div>
@@ -476,7 +515,7 @@ export function McpAppFrame(props: {
           app.prefersBorder === true && !fullscreen && "rounded-lg border border-border",
           fullscreen
             ? "fixed inset-0 m-0 flex h-dvh max-h-none w-dvw max-w-none flex-col border-0 bg-background p-0"
-            : "block! static! m-0 border-0 bg-transparent p-0 text-inherit",
+            : "flex! flex-col static! m-0 border-0 bg-transparent p-0 text-inherit",
         )}
         // Keep the header clear of the native window controls.
         style={fullscreen ? { paddingTop: nativeTitlebarHeight } : undefined}
@@ -497,6 +536,17 @@ export function McpAppFrame(props: {
             </Button>
           </div>
         ) : null}
+        {sessionError !== null && !navigatedAway ? (
+          <div
+            role="status"
+            className="flex shrink-0 items-center justify-between gap-2 px-3 py-2 text-muted-foreground text-xs"
+          >
+            <span>{sessionError}</span>
+            <Button size="xs" variant="ghost" onClick={reopen}>
+              <T>Retry</T>
+            </Button>
+          </div>
+        ) : null}
         {navigatedAway ? (
           <p className="flex size-full items-center justify-center text-muted-foreground text-xs">
             <T>
@@ -505,6 +555,7 @@ export function McpAppFrame(props: {
           </p>
         ) : src !== null ? (
           <iframe
+            key={documentGeneration}
             ref={attachFrame}
             src={src}
             title={gt`${{ server: app.server }} app`}
@@ -512,7 +563,7 @@ export function McpAppFrame(props: {
             sandbox="allow-scripts allow-forms"
             allow={mcpAppAllowAttribute(app.permissions)}
             onLoad={onFrameLoad}
-            className={cn("block w-full border-0", fullscreen ? "min-h-0 flex-1" : "h-full")}
+            className="block min-h-0 w-full flex-1 border-0"
             style={{ colorScheme: theme.appearance }}
           />
         ) : asset._tag === "Failure" ? (

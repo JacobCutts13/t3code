@@ -12,6 +12,8 @@ export const McpAppCallToolInput = Schema.Struct({
   ...McpAppTarget,
   name: TrimmedNonEmptyString,
   arguments: Schema.Record(Schema.String, Schema.Unknown),
+  connectionApproved: Schema.optionalKey(Schema.Boolean),
+  approved: Schema.optionalKey(Schema.Boolean),
 });
 export type McpAppCallToolInput = typeof McpAppCallToolInput.Type;
 
@@ -24,12 +26,14 @@ export const McpAppCallToolResult = Schema.Struct({
 export type McpAppCallToolResult = typeof McpAppCallToolResult.Type;
 
 export const McpAppToolInfoInput = Schema.Struct({
+  arguments: Schema.optionalKey(Schema.Record(Schema.String, Schema.Unknown)),
   ...McpAppTarget,
   name: TrimmedNonEmptyString,
 });
 export type McpAppToolInfoInput = typeof McpAppToolInfoInput.Type;
 
 export const McpAppToolInfo = Schema.Struct({
+  requiresConnectionApproval: Schema.optionalKey(Schema.Boolean),
   callable: Schema.Boolean,
   readOnly: Schema.Boolean,
   title: Schema.optional(Schema.String),
