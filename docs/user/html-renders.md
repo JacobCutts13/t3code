@@ -14,6 +14,6 @@ Ask an agent for a visual (e.g. "show this as a chart" or "make a collage of the
 
 MCP servers supporting the [MCP Apps](https://github.com/modelcontextprotocol/ext-apps) standard render interactive UIs directly below their tool calls (supported on Codex and Claude Code 2.1.301+ on up-to-date T3 servers).
 
-- **Safety**: T3 Code asks before an MCP app runs non-read-only server tools, posts messages to the thread, opens links (mobile), or saves files. Navigating away from its own page stops the app.
-- **Session requirement**: Most apps need the thread's agent session to be running for interaction. Plain thread cards can reconnect without a new message when Claude Code has a user-level `plain` server at `https://mcp.plain.com/mcp`. T3 reloads the card from Plain to read your current account and asks before making changes.
+- **Safety**: T3 Code generally asks before an MCP app runs non-read-only server tools, posts messages to the thread, opens links (mobile), or saves files. Navigating away from its own page stops the app.
+- **Session requirement**: Most apps need the thread's agent session to be running for interaction. Plain thread cards can reconnect without a new message when Claude Code has a user-level `plain` server at `https://mcp.plain.com/mcp`. T3 reloads the card from Plain. Actions you take inside the verified card, such as snoozing a thread, run without a second prompt unless Claude requires confirmation. Background changes still require confirmation.
 - **Full screen**: Expand an app full screen and press `Esc` (or the corner button) to return to the thread.

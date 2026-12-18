@@ -739,12 +739,12 @@ export type OpenMcpAppTool = (input: {
 
 export interface McpAppToolConnection {
   readonly documentAttachmentId: Effect.Effect<string, ProviderAdapterV2Error, Scope.Scope>;
-  readonly readOnly: (
+  readonly permission: (
     args: Record<string, unknown>,
-  ) => Effect.Effect<boolean, ProviderAdapterV2Error>;
+  ) => Effect.Effect<"read" | "user-action" | "ask", ProviderAdapterV2Error>;
   readonly call: (
     args: Record<string, unknown>,
-    approved: boolean,
+    approval: "confirmed" | "user-action" | undefined,
   ) => Effect.Effect<ProviderAdapterV2McpCallToolResult, ProviderAdapterV2Error>;
 }
 

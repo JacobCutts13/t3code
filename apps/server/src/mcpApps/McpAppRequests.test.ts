@@ -291,7 +291,7 @@ describe("McpAppRequests", () => {
                 );
                 return {
                   documentAttachmentId: Effect.succeed("fresh"),
-                  readOnly: () => Effect.succeed(true),
+                  permission: () => Effect.succeed("read" as const),
                   call: () => Effect.succeed({ content: [] }),
                 };
               }),

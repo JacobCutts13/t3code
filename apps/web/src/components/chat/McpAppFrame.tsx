@@ -288,9 +288,15 @@ export function McpAppFrame(props: {
       const { environmentId, threadId, itemId } = readLive().props;
       return { environmentId, input: { threadId, itemId } };
     };
+    // Activation in the parent can come from a click elsewhere in T3. Check the document itself.
+    let frameActive = false;
     const documentLink = attachMcpAppDocumentLink(
       frame,
-      (data) => host.receive(data),
+      (data, active) => {
+        frameActive = active;
+        host.receive(data);
+        frameActive = false;
+      },
       () => setBridgeMissing(true),
     );
     const commandFailure = (result: {
@@ -316,6 +322,11 @@ export function McpAppFrame(props: {
       post: documentLink.post,
       hostContext,
       callTool: async ({ name, arguments: args }) => {
+        const active =
+          documentAttachmentId !== undefined &&
+          document.activeElement === frame &&
+          frameActive &&
+          !isConfirmDialogActive();
         const { environmentId, input } = scope();
         const info = await readLive().toolInfo({
           environmentId,
@@ -330,7 +341,8 @@ export function McpAppFrame(props: {
         if (info._tag !== "Success") throw commandFailure(info);
         if (!info.value.callable)
           throw new McpAppHostRefusal({ message: "This app cannot call that tool." });
-        if (!info.value.readOnly) {
+        const userActivated = active && info.value.allowUserAction === true;
+        if (!info.value.readOnly && !userActivated) {
           const approved = await ask(
             `${m(msg`Allow ${{ server: app.server }} to run ${{ tool: info.value.title ?? name }}?`)}\n${JSON.stringify(args, null, 2)}`,
           );
@@ -343,7 +355,11 @@ export function McpAppFrame(props: {
             name,
             arguments: args,
             ...(documentAttachmentId ? { documentAttachmentId } : {}),
-            ...(!info.value.readOnly ? { approved: true } : {}),
+            ...(userActivated
+              ? { userActivated: true }
+              : !info.value.readOnly
+                ? { approved: true }
+                : {}),
           },
         });
         if (result._tag !== "Success") throw commandFailure(result);

@@ -7560,7 +7560,7 @@ describe("ClaudeAdapterV2 background wake turns", () => {
           name: "graphql",
         };
         const calls: string[] = [];
-        let deny = false;
+        let rule: "ask" | "deny" | undefined;
         const harness = yield* makeWakeHarnessWithOptions({
           environment: { CLAUDE_CONFIG_DIR: cwd },
           mcp: {
@@ -7572,7 +7572,7 @@ describe("ClaudeAdapterV2 background wake turns", () => {
               },
             ]),
             listPermissionRules: Effect.sync(() =>
-              deny ? [{ behavior: "deny" as const, rule: "mcp__plain__graphql" }] : [],
+              rule ? [{ behavior: rule, rule: "mcp__plain__graphql" }] : [],
             ),
             readMcpResource: ({ server, uri }) => {
               assert.equal(server, "plain");
@@ -7620,16 +7620,22 @@ describe("ClaudeAdapterV2 background wake turns", () => {
         );
         const read = { query: "query View { myWorkspace { id } }" };
         const write = { query: "mutation Update { updateThread { id } }" };
-        assert.isTrue(yield* client.readOnly(read));
-        yield* client.call(read, false);
-        for (const query of [write.query, read.query + write.query, "invalid"]) {
-          assert.isFalse(yield* client.readOnly({ query }));
-          assert.isTrue(yield* Effect.isFailure(client.call({ query }, false)));
+        assert.equal(yield* client.permission(read), "read");
+        yield* client.call(read, undefined);
+        assert.equal(yield* client.permission(write), "user-action");
+        assert.isTrue(yield* Effect.isFailure(client.call(write, undefined)));
+        yield* client.call(write, "user-action");
+        for (const query of [read.query + write.query, "invalid"]) {
+          assert.equal(yield* client.permission({ query }), "ask");
+          assert.isTrue(yield* Effect.isFailure(client.call({ query }, "user-action")));
         }
-        yield* client.call(write, true);
-        deny = true;
-        assert.isTrue(yield* Effect.isFailure(client.call(read, true)));
-        assert.deepEqual(calls, ["mcp__plain__graphql", "mcp__plain__graphql"]);
+        rule = "ask";
+        assert.equal(yield* client.permission(write), "ask");
+        assert.isTrue(yield* Effect.isFailure(client.call(write, "user-action")));
+        yield* client.call(write, "confirmed");
+        rule = "deny";
+        assert.isTrue(yield* Effect.isFailure(client.call(read, "confirmed")));
+        assert.deepEqual(calls, Array(3).fill("mcp__plain__graphql"));
         assert.deepEqual(harness.offeredMessages, []);
       }).pipe(
         Effect.scoped,

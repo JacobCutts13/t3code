@@ -199,11 +199,15 @@ const make = Effect.gen(function* () {
           ...(resolved.tool ? { tool: resolved.tool } : {}),
         };
       }
-      const readOnly = yield* connection.readOnly(input.arguments ?? {}).pipe(
+      const permission = yield* connection.permission(input.arguments ?? {}).pipe(
         Effect.onError(() => RcMap.invalidate(connections, key)),
         Effect.mapError(adapterFailure(input.threadId)),
       );
-      return { callable: true, readOnly };
+      return {
+        callable: true,
+        readOnly: permission === "read",
+        allowUserAction: permission === "user-action",
+      };
     }
     const { tool } = resolved;
     const title = tool === undefined ? undefined : toolTitle(tool);
@@ -225,10 +229,15 @@ const make = Effect.gen(function* () {
         documents.get(input.documentAttachmentId) !== input.threadId
       )
         return yield* fail(input.threadId, "tool-not-callable");
-      return yield* connection.call(input.arguments, input.approved === true).pipe(
-        Effect.onError(() => RcMap.invalidate(connections, key)),
-        Effect.mapError(adapterFailure(input.threadId)),
-      );
+      return yield* connection
+        .call(
+          input.arguments,
+          input.approved ? "confirmed" : input.userActivated ? "user-action" : undefined,
+        )
+        .pipe(
+          Effect.onError(() => RcMap.invalidate(connections, key)),
+          Effect.mapError(adapterFailure(input.threadId)),
+        );
     }
     // Enforce hidden-tool restrictions server-side; client checks cannot enforce the spec.
     const { tool } = resolved;

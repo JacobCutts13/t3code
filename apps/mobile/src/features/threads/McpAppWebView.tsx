@@ -321,6 +321,10 @@ export function ThreadMcpApp(props: {
         ),
       hostContext,
       callTool: async ({ name, arguments: args }) => {
+        const active =
+          documentAttachmentId !== undefined &&
+          userActive.current &&
+          latest.current.navigation.isFocused();
         const { environmentId, input } = scope();
         const info = await latest.current.toolInfo({
           environmentId,
@@ -335,8 +339,10 @@ export function ThreadMcpApp(props: {
         if (info._tag !== "Success") throw commandFailure(info);
         if (!info.value.callable)
           throw new McpAppHostRefusal({ message: "This app cannot call that tool." });
+        const userActivated = active && info.value.allowUserAction === true;
         if (
           !info.value.readOnly &&
+          !userActivated &&
           !(await confirm(
             m(msg`Allow ${{ server: app.server }} to run ${{ tool: info.value.title ?? name }}?`),
             JSON.stringify(args, null, 2),
@@ -352,7 +358,11 @@ export function ThreadMcpApp(props: {
             name,
             arguments: args,
             ...(documentAttachmentId ? { documentAttachmentId } : {}),
-            ...(!info.value.readOnly ? { approved: true } : {}),
+            ...(userActivated
+              ? { userActivated: true }
+              : !info.value.readOnly
+                ? { approved: true }
+                : {}),
           },
         });
         if (result._tag !== "Success") throw commandFailure(result);

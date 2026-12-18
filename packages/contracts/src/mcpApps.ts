@@ -14,6 +14,7 @@ export const McpAppCallToolInput = Schema.Struct({
   arguments: Schema.Record(Schema.String, Schema.Unknown),
   documentAttachmentId: Schema.optionalKey(Schema.String),
   approved: Schema.optionalKey(Schema.Boolean),
+  userActivated: Schema.optionalKey(Schema.Boolean),
 });
 export type McpAppCallToolInput = typeof McpAppCallToolInput.Type;
 
@@ -36,6 +37,7 @@ export const McpAppToolInfo = Schema.Struct({
   documentAttachmentId: Schema.optionalKey(Schema.String),
   callable: Schema.Boolean,
   readOnly: Schema.Boolean,
+  allowUserAction: Schema.optionalKey(Schema.Boolean),
   title: Schema.optional(Schema.String),
   tool: Schema.optional(Schema.Unknown),
 });

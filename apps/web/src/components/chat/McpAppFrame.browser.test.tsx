@@ -2,7 +2,7 @@ import { StrictMode } from "react";
 import * as Cause from "effect/Cause";
 import { McpAppRequestError, EnvironmentId, ThreadId, TurnItemId } from "@t3tools/contracts";
 import { describe, expect, it, vi } from "vite-plus/test";
-import { userEvent } from "vite-plus/test/browser";
+import { page, userEvent } from "vite-plus/test/browser";
 
 import { injectMcpAppDocumentBootstrap } from "@t3tools/shared/mcpApp";
 
@@ -72,19 +72,31 @@ const storedItem = {
   input: { thread: "T-123" },
   output: { result: { content: [], structuredContent: { thread: "T-123" } } },
 };
-const commands = vi.hoisted(() => ({ stopped: false, labels: [] as Array<string> }));
+const commands = vi.hoisted(() => ({
+  stopped: false,
+  mutation: false,
+  activated: false,
+  labels: [] as Array<string>,
+}));
 const setup = (html: string) => {
   asset.html = html;
   asset.pending = false;
   asset.documentId = asset.requestedId = asset.calledId = "";
   commands.labels = [];
   commands.stopped = false;
+  commands.mutation = commands.activated = false;
 };
 
 vi.mock(import("~/state/use-atom-command"), () => ({
   useAtomCommand: ((command: { readonly label: string }) =>
-    async ({ input }: { input: { documentAttachmentId?: string } }) => {
+    async ({
+      input,
+    }: {
+      input: { documentAttachmentId?: string; userActivated?: boolean; approved?: boolean };
+    }) => {
       if (command.label.endsWith(":call-tool")) asset.calledId = input.documentAttachmentId ?? "";
+      if (command.label.endsWith(":call-tool"))
+        commands.activated = input.userActivated === true && !input.approved;
       commands.labels.push(command.label);
       if (commands.stopped && command.label.endsWith(":tool-info")) {
         return {
@@ -99,7 +111,13 @@ vi.mock(import("~/state/use-atom-command"), () => ({
       }
       return {
         _tag: "Success",
-        value: { callable: true, readOnly: true, content: [], contents: [] },
+        value: {
+          callable: true,
+          readOnly: !commands.mutation,
+          allowUserAction: commands.mutation,
+          content: [],
+          contents: [],
+        },
       };
     }) as never,
 }));
@@ -230,10 +248,10 @@ describe("McpAppFrame", () => {
     expect(commands.labels).toEqual([]);
   });
 
-  it("loads the pinned Plain document and forwards its ID for reads without a dialog", async () => {
+  it("allows reads and a user-initiated snooze in a verified Plain card", async () => {
     setup(
       injectMcpAppDocumentBootstrap(
-        `<script>${HOST_REQUESTS.replace('name: "list"', 'name: "graphql"')}</script>`,
+        `<button onclick="ask(4, 'tools/call', {name:'graphql', arguments:{query:'mutation Snooze { snoozeThread { id } }'}})">Snooze</button><script>${HOST_REQUESTS.replace('name: "list"', 'name: "graphql"')}</script>`,
       ),
     );
     asset.documentId = "pinned";
@@ -256,6 +274,12 @@ describe("McpAppFrame", () => {
     await expect.element(screen.getByTitle("plain app")).toBeInTheDocument();
     await vi.waitFor(() => expect(asset.calledId).toBe("pinned"));
     expect(asset.requestedId).toBe("pinned");
+    commands.mutation = true;
+    await page
+      .frameLocator(screen.getByTitle("plain app"))
+      .getByRole("button", { name: "Snooze" })
+      .click();
+    await vi.waitFor(() => expect(commands.activated).toBe(true));
   });
 
   it.each([false, true])(

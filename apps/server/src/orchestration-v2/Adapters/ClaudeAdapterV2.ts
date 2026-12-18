@@ -6396,15 +6396,15 @@ const decodePlainProfile = Schema.decodeUnknownOption(
   ),
 );
 
-function isPlainRead(args: Record<string, unknown>): boolean {
-  if (typeof args.query !== "string") return false;
+function plainOperation(args: Record<string, unknown>) {
+  if (typeof args.query !== "string") return undefined;
   try {
     const operations = parse(args.query, { noLocation: true, maxTokens: 50000 }).definitions.filter(
       (definition) => definition.kind === "OperationDefinition",
     );
-    return operations.length === 1 && operations[0]?.operation === "query";
+    return operations.length === 1 ? operations[0]?.operation : undefined;
   } catch {
-    return false;
+    return undefined;
   }
 }
 
@@ -6685,12 +6685,20 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
       claudeMcpServerPrefixOverlaps(statuses, "plain")
     )
       return yield* refused();
-    const readOnly = Effect.fn("ClaudeAdapterV2.plainReadOnly")(function* (
+    const permission = Effect.fn("ClaudeAdapterV2.plainPermission")(function* (
       args: Record<string, unknown>,
     ) {
       const rules = yield* client.listPermissionRules.pipe(Effect.mapError(refused));
       if (claudeRulesMayCoverMcpTools(rules, ["deny"])) return yield* refused();
-      return !claudeRulesMayCoverMcpTools(rules, ["ask"]) && isPlainRead(args);
+      if (claudeRulesMayCoverMcpTools(rules, ["ask"])) return "ask" as const;
+      switch (plainOperation(args)) {
+        case "query":
+          return "read" as const;
+        case "mutation":
+          return "user-action" as const;
+        default:
+          return "ask" as const;
+      }
     });
     // Saved HTML can impersonate Plain. Only the pinned server's own document gets its credentials.
     const documentAttachmentId = yield* Effect.cached(
@@ -6718,12 +6726,18 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
     );
     return {
       documentAttachmentId,
-      readOnly,
+      permission,
       call: Effect.fn("ClaudeAdapterV2.plainCall")(function* (
         args: Record<string, unknown>,
-        approved: boolean,
+        approval: "confirmed" | "user-action" | undefined,
       ) {
-        if (!(yield* readOnly(args)) && !approved) return yield* refused();
+        const required = yield* permission(args);
+        if (
+          required !== "read" &&
+          approval !== "confirmed" &&
+          !(required === "user-action" && approval === "user-action")
+        )
+          return yield* refused();
         return claudeMcpCallToolResult(
           yield* client
             .callMcpTool({

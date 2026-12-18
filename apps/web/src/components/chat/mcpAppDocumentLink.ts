@@ -6,7 +6,7 @@ interface DocumentLink {
   // `null` until the frame's first message, `false` once that message was not the document's port.
   link: MessagePort | false | null;
   nextProbe: number;
-  deliver: (data: unknown) => void;
+  deliver: (data: unknown, active: boolean) => void;
   onMissing: () => void;
   readonly unconfirmed: Map<number, unknown>;
 }
@@ -23,7 +23,7 @@ const documentLinks = new WeakMap<HTMLIFrameElement, DocumentLink>();
  */
 export function attachMcpAppDocumentLink(
   frame: HTMLIFrameElement,
-  deliver: (data: unknown) => void,
+  deliver: (data: unknown, active: boolean) => void,
   onMissing: () => void,
 ) {
   let state = documentLinks.get(frame);
@@ -51,7 +51,7 @@ export function attachMcpAppDocumentLink(
           if (typeof probe !== "number" || !current.unconfirmed.has(probe)) return;
           const data = current.unconfirmed.get(probe);
           current.unconfirmed.delete(probe);
-          current.deliver(data);
+          current.deliver(data, reply.data.active === true);
         };
         return;
       }
