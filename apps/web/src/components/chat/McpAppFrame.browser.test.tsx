@@ -1,3 +1,4 @@
+import { StrictMode } from "react";
 import * as Cause from "effect/Cause";
 import { McpAppRequestError, EnvironmentId, ThreadId, TurnItemId } from "@t3tools/contracts";
 import { describe, expect, it, vi } from "vite-plus/test";
@@ -49,7 +50,13 @@ ask(3, "ui/update-model-context", { content: [{ type: "text", text: "note" }] })
 ${sizeChanged(777)}`;
 const REQUESTING_URL = `data:text/html,${encodeURIComponent(`<script>${HOST_REQUESTS}</script><iframe srcdoc="x"></iframe>`)}`;
 
-const asset = vi.hoisted(() => ({ html: "", documentId: "", requestedId: "", calledId: "" }));
+const asset = vi.hoisted(() => ({
+  pending: false,
+  html: "",
+  documentId: "",
+  requestedId: "",
+  calledId: "",
+}));
 vi.mock(import("~/state/query"), async (original) => ({
   ...(await original()),
   useEnvironmentQuery: (() => ({
@@ -68,6 +75,7 @@ const storedItem = {
 const commands = vi.hoisted(() => ({ stopped: false, labels: [] as Array<string> }));
 const setup = (html: string) => {
   asset.html = html;
+  asset.pending = false;
   asset.documentId = asset.requestedId = asset.calledId = "";
   commands.labels = [];
   commands.stopped = false;
@@ -98,6 +106,7 @@ vi.mock(import("~/state/use-atom-command"), () => ({
 
 vi.mock(import("~/assets/longLivedAssetUrls"), () => ({
   useLongLivedAssetUrl: (_environmentId, resource) => {
+    if (asset.pending) return { _tag: "Loading" } as const;
     if (resource._tag === "attachment") asset.requestedId = resource.attachmentId;
     return {
       _tag: "Success",
@@ -249,9 +258,11 @@ describe("McpAppFrame", () => {
     expect(asset.requestedId).toBe("pinned");
   });
 
-  it("delivers the stored thread when the row refreshes before initialization", async () => {
-    setup(
-      injectMcpAppDocumentBootstrap(`<script>
+  it.each([false, true])(
+    "delivers the stored thread across row refreshes (asset delayed: %s)",
+    async (delayed) => {
+      setup(
+        injectMcpAppDocumentBootstrap(`<script>
         addEventListener("message", ({ data }) => {
           if (data === "start") {
             parent.postMessage({ jsonrpc: "2.0", method: "ui/notifications/initialized" }, "*");
@@ -262,31 +273,39 @@ describe("McpAppFrame", () => {
         });
         ${sizeChanged(321)}
       </script>`),
-    );
-    const element = () => (
-      <McpAppFrame
-        environmentId={EnvironmentId.make("environment")}
-        threadId={ThreadId.make("thread")}
-        conversationThreadId={ThreadId.make("thread")}
-        itemId={TurnItemId.make("item")}
-        revision="1"
-        app={{
-          attachmentId: "attachment",
-          server: "Demo",
-          tool: "show",
-          resourceUri: "ui://demo/app",
-        }}
-        onSendMessage={undefined}
-      />
-    );
-    await using screen = await render(element());
-    const frame = screen.getByTitle("Demo app").element() as HTMLIFrameElement;
-    const row = frame.parentElement!.parentElement!;
-    await expect.element(row).toHaveStyle({ height: "321px" });
-    await screen.rerender(element());
-    frame.contentWindow!.postMessage("start", "*");
-    await expect.element(row).toHaveStyle({ height: "619px" });
-  });
+      );
+      const element = () => (
+        <StrictMode>
+          <McpAppFrame
+            environmentId={EnvironmentId.make("environment")}
+            threadId={ThreadId.make("thread")}
+            conversationThreadId={ThreadId.make("thread")}
+            itemId={TurnItemId.make("item")}
+            revision="1"
+            app={{
+              attachmentId: "attachment",
+              server: "Demo",
+              tool: "show",
+              resourceUri: "ui://demo/app",
+            }}
+            onSendMessage={undefined}
+          />
+        </StrictMode>
+      );
+      asset.pending = delayed;
+      await using screen = await render(element());
+      if (delayed) {
+        asset.pending = false;
+        await screen.rerender(element());
+      }
+      const frame = screen.getByTitle("Demo app").element() as HTMLIFrameElement;
+      const row = frame.parentElement!.parentElement!;
+      await expect.element(row).toHaveStyle({ height: "321px" });
+      await screen.rerender(element());
+      frame.contentWindow!.postMessage("start", "*");
+      await expect.element(row).toHaveStyle({ height: "619px" });
+    },
+  );
 
   it("reconnects an app after its provider session resumes", async () => {
     setup(injectMcpAppDocumentBootstrap(`<script>${HOST_REQUESTS}</script>`));

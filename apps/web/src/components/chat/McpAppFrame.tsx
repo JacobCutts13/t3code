@@ -188,6 +188,7 @@ export function McpAppFrame(props: {
     theme,
     width,
     props,
+    toolCall,
     callTool,
     toolInfo,
     readResource,
@@ -447,6 +448,9 @@ export function McpAppFrame(props: {
         if (size.height !== undefined) setHeight(clampMcpAppHeight(size.height));
       },
     });
+    // Strict Mode can reattach a late-mounted iframe without rerunning the parent's delivery effect.
+    const storedCall = readLive().toolCall;
+    if (storedCall !== undefined) host.setToolCall(storedCall);
     hostRef.current = host;
     window.addEventListener("message", documentLink.receive);
     return () => {
@@ -463,11 +467,10 @@ export function McpAppFrame(props: {
     // oxlint-disable-next-line react/exhaustive-effect-dependencies -- Context changes trigger a resend.
   }, [theme, width, displayMode, toolDefinition]);
 
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- sends the current tool call to the MCP app host, again for each new iframe document
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- delivers tool details that arrive after the iframe mounts
   useEffect(() => {
     if (toolCall !== undefined) hostRef.current?.setToolCall(toolCall);
-    // oxlint-disable-next-line react/exhaustive-effect-dependencies -- Each new document needs the call.
-  }, [toolCall, src, documentGeneration]);
+  }, [toolCall]);
 
   const reopen = () => {
     setPage(null);
