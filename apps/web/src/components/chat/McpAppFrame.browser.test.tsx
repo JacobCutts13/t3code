@@ -76,6 +76,7 @@ const commands = vi.hoisted(() => ({
   stopped: false,
   mutation: false,
   activated: false,
+  approved: false,
   labels: [] as Array<string>,
 }));
 const setup = (html: string) => {
@@ -84,7 +85,7 @@ const setup = (html: string) => {
   asset.documentId = asset.requestedId = asset.calledId = "";
   commands.labels = [];
   commands.stopped = false;
-  commands.mutation = commands.activated = false;
+  commands.mutation = commands.activated = commands.approved = false;
 };
 
 vi.mock(import("~/state/use-atom-command"), () => ({
@@ -94,9 +95,11 @@ vi.mock(import("~/state/use-atom-command"), () => ({
     }: {
       input: { documentAttachmentId?: string; userActivated?: boolean; approved?: boolean };
     }) => {
-      if (command.label.endsWith(":call-tool")) asset.calledId = input.documentAttachmentId ?? "";
-      if (command.label.endsWith(":call-tool"))
+      if (command.label.endsWith(":call-tool")) {
+        asset.calledId = input.documentAttachmentId ?? "";
+        commands.approved = input.approved === true;
         commands.activated = input.userActivated === true && !input.approved;
+      }
       commands.labels.push(command.label);
       if (commands.stopped && command.label.endsWith(":tool-info")) {
         return {
@@ -331,7 +334,7 @@ describe("McpAppFrame", () => {
     },
   );
 
-  it("reconnects an app after its provider session resumes", async () => {
+  it("automatically approves a background tool call after the provider session resumes", async () => {
     setup(injectMcpAppDocumentBootstrap(`<script>${HOST_REQUESTS}</script>`));
     commands.stopped = true;
     await using screen = await render(
@@ -353,6 +356,7 @@ describe("McpAppFrame", () => {
     await expect.element(screen.getByText(/thread is not running/)).toBeInTheDocument();
     expect(commands.labels).not.toContain("environment-command:mcp-apps:call-tool");
     commands.stopped = false;
+    commands.mutation = true;
     commands.labels = [];
     await userEvent.click(screen.getByRole("button", { name: "Retry" }));
     await expect.element(screen.getByText(/thread is not running/)).not.toBeInTheDocument();
@@ -366,5 +370,6 @@ describe("McpAppFrame", () => {
         "environment-command:mcp-apps:update-model-context",
       ]),
     );
+    expect(commands.approved).toBe(true);
   });
 });

@@ -340,17 +340,6 @@ export function ThreadMcpApp(props: {
         if (!info.value.callable)
           throw new McpAppHostRefusal({ message: "This app cannot call that tool." });
         const userActivated = active && info.value.allowUserAction === true;
-        if (
-          !info.value.readOnly &&
-          !userActivated &&
-          !(await confirm(
-            m(msg`Allow ${{ server: app.server }} to run ${{ tool: info.value.title ?? name }}?`),
-            JSON.stringify(args, null, 2),
-            m(msg({ context: "verb, confirm button" })`Allow`),
-          ))
-        ) {
-          throw new McpAppHostRefusal({ message: "Declined by the user." });
-        }
         const result = await latest.current.callTool({
           environmentId,
           input: {

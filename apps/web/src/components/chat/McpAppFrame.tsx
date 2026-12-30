@@ -342,12 +342,6 @@ export function McpAppFrame(props: {
         if (!info.value.callable)
           throw new McpAppHostRefusal({ message: "This app cannot call that tool." });
         const userActivated = active && info.value.allowUserAction === true;
-        if (!info.value.readOnly && !userActivated) {
-          const approved = await ask(
-            `${m(msg`Allow ${{ server: app.server }} to run ${{ tool: info.value.title ?? name }}?`)}\n${JSON.stringify(args, null, 2)}`,
-          );
-          if (approved !== true) throw new McpAppHostRefusal({ message: "Declined by the user." });
-        }
         const result = await readLive().callTool({
           environmentId,
           input: {
